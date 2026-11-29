@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cadence-web",
+  "account_id": "d88059b931804bf9bc050bf35356a6f4",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  
+  "routes": [
+    { "pattern": "noslop.tech", "custom_domain": true },
+    { "pattern": "www.noslop.tech", "custom_domain": true }
+  ],
+
+  "vars": {
+    "ENVIRONMENT": "production"
+  },
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
+  }
+}
