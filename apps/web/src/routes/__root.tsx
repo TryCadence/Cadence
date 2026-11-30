@@ -224,9 +224,13 @@ function NotFoundPage() {
 	return <NotFoundError />;
 }
 
-function ErrorComponent({ error }: { error: Error }) {
+function ErrorComponent({ error }: { error: unknown }) {
 	console.error("Root error:", error);
-	return <ServerError error={error} />;
+	return (
+		<ServerError
+			error={error instanceof Error ? error : new Error(String(error))}
+		/>
+	);
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
