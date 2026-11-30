@@ -1,0 +1,38 @@
+# Cadence API on Dokploy (api.noslop.tech).
+#
+# Dokploy: Create Service -> Compose -> Provider: GitHub (TryCadence/Cadence),
+# Compose Path: ./deploy/dokploy/docker-compose.yml
+# Then set the environment variables below in the Environment tab and add the
+# domain api.noslop.tech -> service "cadence-api", port 8000 in the Domains tab.
+#
+# Runs the image published by .github/workflows/release.yml on each v* tag.
+# Pin CADENCE_VERSION (e.g. 0.4.0) for reproducible deploys; "latest" follows releases.
+
+services:
+  cadence-api:
+    image: ghcr.io/trycadence/cadence-api:${CADENCE_VERSION:-latest}
+    restart: unless-stopped
+    # No host port mapping: Dokploy's Traefik routes the domain to this port.
+    expose:
+      - "8000"
+    environment:
+      CADENCE_WEBHOOK_SECRET: ${CADENCE_WEBHOOK_SECRET:?CADENCE_WEBHOOK_SECRET is required}
+      CADENCE_WEBHOOK_ALLOWED_ORIGINS: ${CADENCE_WEBHOOK_ALLOWED_ORIGINS:-https://noslop.tech,https://www.noslop.tech}
+      CADENCE_WEBHOOK_MAX_WORKERS: ${CADENCE_WEBHOOK_MAX_WORKERS:-4}
+      CADENCE_AI_ENABLED: ${CADENCE_AI_ENABLED:-false}
+      CADENCE_AI_PROVIDER: ${CADENCE_AI_PROVIDER:-}
+      CADENCE_AI_KEY: ${CADENCE_AI_KEY:-}
+      CADENCE_AI_MODEL: ${CADENCE_AI_MODEL:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    # Repository analysis clones into /tmp; cap it so a huge repo can't fill the host.
+    tmpfs:
+      - /tmp:size=2g
+    deploy:
+      resources:
+        limits:
+          memory: 1g

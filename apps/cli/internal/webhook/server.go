@@ -19,6 +19,8 @@ type ServerConfig struct {
 	MaxWorkers    int
 	ReadTimeout   time.Duration
 	WriteTimeout  time.Duration
+	// AllowedOrigins is a comma-separated CORS allowlist. Empty means "*".
+	AllowedOrigins string
 }
 
 type Server struct {
@@ -51,9 +53,14 @@ func NewServer(config *ServerConfig, processor JobProcessor) (*Server, error) {
 
 	app.Use(recover.New())
 	app.Use(logger.New())
+	allowedOrigins := config.AllowedOrigins
+	if allowedOrigins == "" {
+		allowedOrigins = "*"
+	}
 	app.Use(cors.New(cors.Config{
-		AllowOrigins: "*",
-		AllowMethods: "GET,POST,PUT,DELETE,OPTIONS",
+		AllowOrigins:  allowedOrigins,
+		AllowMethods:  "GET,POST,PUT,DELETE,OPTIONS",
+		ExposeHeaders: "X-Job-ID",
 	}))
 
 	maxWorkers := config.MaxWorkers

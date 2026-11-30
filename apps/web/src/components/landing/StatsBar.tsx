@@ -1,7 +1,9 @@
+import { strategyCounts } from "../../lib/strategies";
+
 export function StatsBar() {
 	const stats = [
 		{ value: "210+", label: "Tests", mono: false },
-		{ value: "38", label: "Strategies", mono: false },
+		{ value: String(strategyCounts.total), label: "Strategies", mono: false },
 		{ value: "2", label: "Analysis Modes", mono: false },
 		{ value: "<1s", label: "Avg. Analysis", mono: true },
 	];

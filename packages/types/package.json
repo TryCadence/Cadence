@@ -1,0 +1,19 @@
+{
+	"name": "@cadence/types",
+	"description": "TypeScript types for the Cadence API, generated from the Go source (apps/cli/internal/api).",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./strategies": "./src/strategies.ts"
+	},
+	"scripts": {
+		"check": "biome check .",
+		"typecheck": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"@cadence/tsconfig": "workspace:*",
+		"typescript": "5.9.3"
+	}
+}

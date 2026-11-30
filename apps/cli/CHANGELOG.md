@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `cadence strategies` command lists every detection strategy (`--json`, `--source git|web`, `-o file`)
+- Monorepo: CLI and website now live together (`apps/cli`, `apps/web`) with Turborepo + Bun workspaces
+- Release workflow: GoReleaser binaries and a `ghcr.io/trycadence/cadence-api` Docker image on every `v*` tag
+
+### Fixed
+- Nested config keys can now be set from the environment (e.g. `CADENCE_WEBHOOK_SECRET`, `CADENCE_WEBHOOK_PORT`); previously env vars were silently ignored
+- Version info is now injected into builds; binaries reported `unknown` because ldflags used the wrong module path
+- Docker image builds again (Go 1.24 toolchain), runs as a non-root user and reads its secret from `CADENCE_WEBHOOK_SECRET`
+- Website: playground Retry button crashed; analysis page had no title or description; form labels weren't linked to inputs
+
 ## [0.3.0] 2026-02-26
 
 ### Added

@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SiDocker, SiGithub } from "react-icons/si";
 import {
 	VscLoading,
 	VscPackage,
 	VscTerminal,
 	VscWarning,
 } from "react-icons/vsc";
-import { SiDocker, SiGithub } from "react-icons/si";
 import { LandingLayout } from "../components/layouts/LandingLayout";
 import { Button } from "../components/ui/Button";
 
@@ -68,7 +68,7 @@ function DownloadsPage() {
 						headers: {
 							Accept: "application/vnd.github.v3+json",
 						},
-					}
+					},
 				);
 
 				if (!response.ok) {
@@ -80,9 +80,7 @@ function DownloadsPage() {
 				setReleases(data.filter((r) => !r.prerelease).slice(0, 20));
 				setError(null);
 			} catch (err) {
-				setError(
-					err instanceof Error ? err.message : "Unknown error occurred"
-				);
+				setError(err instanceof Error ? err.message : "Unknown error occurred");
 				setReleases([]);
 			} finally {
 				setLoading(false);
@@ -202,14 +200,9 @@ function DownloadsPage() {
 											<SiDocker className="w-5 h-5 text-blue-400" />
 										</div>
 										<div>
-											<p className="font-semibold text-white text-sm">
-												Docker
-											</p>
+											<p className="font-semibold text-white text-sm">Docker</p>
 											<p className="text-xs text-white/50">
-												trycadence/cadence:{latest.tag_name.replace(
-													/^v/,
-													""
-												)}
+												trycadence/cadence:{latest.tag_name.replace(/^v/, "")}
 											</p>
 										</div>
 									</div>
@@ -226,10 +219,8 @@ function DownloadsPage() {
 										<div>
 											<p className="text-2xl font-bold text-emerald-400">
 												{(
-													latest.assets.reduce(
-														(sum, a) => sum + a.size,
-														0
-													) / (1024 * 1024)
+													latest.assets.reduce((sum, a) => sum + a.size, 0) /
+													(1024 * 1024)
 												).toFixed(1)}
 												MB
 											</p>
@@ -239,7 +230,7 @@ function DownloadsPage() {
 											<p className="text-2xl font-bold text-emerald-400">
 												{latest.assets.reduce(
 													(sum, a) => sum + a.download_count,
-													0
+													0,
 												)}
 											</p>
 											<p className="text-sm text-white/60">Downloads</p>
@@ -274,16 +265,17 @@ function DownloadsPage() {
 													</p>
 													<p className="text-xs text-white/50">
 														{release.assets.length} files •{" "}
-														{new Date(release.published_at).toLocaleDateString()}
+														{new Date(
+															release.published_at,
+														).toLocaleDateString()}
 													</p>
 												</div>
 											</div>
 											<div className="text-xs bg-white/10 px-2.5 py-1 rounded text-white/60 group-hover:text-white/80">
 												{(
-													release.assets.reduce(
-														(sum, a) => sum + a.size,
-														0
-													) / 1024 / 1024
+													release.assets.reduce((sum, a) => sum + a.size, 0) /
+													1024 /
+													1024
 												).toFixed(1)}
 												MB
 											</div>
@@ -355,9 +347,7 @@ function DownloadsPage() {
 
 					{/* CTA Footer */}
 					<div className="mt-20 pt-20 border-t border-white/10 text-center">
-						<h2 className="text-2xl font-bold text-white mb-4">
-							Need Help?
-						</h2>
+						<h2 className="text-2xl font-bold text-white mb-4">Need Help?</h2>
 						<p className="text-white/60 mb-8">
 							Check out our documentation or report issues on GitHub
 						</p>
@@ -396,7 +386,7 @@ function PlatformGroup({
 	label: string;
 }) {
 	const binaries = assets.filter((a) =>
-		a.name.toLowerCase().includes(platform.toLowerCase())
+		a.name.toLowerCase().includes(platform.toLowerCase()),
 	);
 
 	if (binaries.length === 0) return null;
@@ -404,7 +394,10 @@ function PlatformGroup({
 	return (
 		<div className="rounded-lg bg-white/5 border border-white/10 p-4">
 			<div className="flex items-start gap-3">
-				<div className="p-3 rounded-lg bg-white/10" style={{ width: "fit-content" }}>
+				<div
+					className="p-3 rounded-lg bg-white/10"
+					style={{ width: "fit-content" }}
+				>
 					{icon}
 				</div>
 				<div className="flex-1 min-w-0">
@@ -431,4 +424,3 @@ function PlatformGroup({
 		</div>
 	);
 }
-

@@ -1,0 +1,54 @@
+# GoReleaser config for the Cadence CLI.
+# Runs from .github/workflows/release.yml when a v* tag is pushed.
+# Local dry run: goreleaser release --snapshot --clean
+version: 2
+
+project_name: cadence
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: cadence
+    main: ./cmd/cadence
+    binary: cadence
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ignore:
+      - goos: windows
+        goarch: arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/TryCadence/Cadence/internal/version.Version={{ .Tag }}
+      - -X github.com/TryCadence/Cadence/internal/version.GitCommit={{ .ShortCommit }}
+      - -X github.com/TryCadence/Cadence/internal/version.BuildTime={{ .Date }}
+
+# Raw binaries named cadence-<os>-<arch>[.exe]; the website downloads page and
+# install docs depend on this naming.
+archives:
+  - id: cadence
+    formats: [binary]
+    name_template: "cadence-{{ .Os }}-{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^chore\\(web\\)"
+      - "^test:"
+
+release:
+  github:
+    owner: TryCadence
+    name: Cadence
+  prerelease: auto

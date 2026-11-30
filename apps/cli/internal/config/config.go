@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/TryCadence/Cadence/internal/analysis/adapters/git/patterns"
 	"github.com/spf13/viper"
@@ -81,6 +82,10 @@ webhook:
   read_timeout: 30
   write_timeout: 30
 
+  # Comma-separated browser origins allowed to call the API (CORS).
+  # "*" allows any origin. Production example: "https://noslop.tech,https://www.noslop.tech"
+  allowed_origins: "*"
+
 # AI ANALYSIS CONFIGURATION (Optional - requires API key)
 ai:
   # Enable/disable AI-powered code analysis
@@ -127,6 +132,8 @@ type WebhookConfig struct {
 	MaxWorkers   int
 	ReadTimeout  int
 	WriteTimeout int
+	// AllowedOrigins is a comma-separated CORS allowlist ("*" for any).
+	AllowedOrigins string
 }
 
 // AIConfig holds AI analysis configuration
@@ -177,7 +184,9 @@ func Load(configFile string) (*Config, error) {
 		}
 	}
 
+	// Map nested keys to env vars: webhook.secret -> CADENCE_WEBHOOK_SECRET
 	v.SetEnvPrefix("CADENCE")
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 	v.AutomaticEnv()
 
 	config := &Config{}
@@ -217,6 +226,10 @@ func Load(configFile string) (*Config, error) {
 	config.Webhook.WriteTimeout = v.GetInt("webhook.write_timeout")
 	if config.Webhook.WriteTimeout == 0 {
 		config.Webhook.WriteTimeout = 30
+	}
+	config.Webhook.AllowedOrigins = v.GetString("webhook.allowed_origins")
+	if config.Webhook.AllowedOrigins == "" {
+		config.Webhook.AllowedOrigins = "*"
 	}
 
 	// Load AI configuration

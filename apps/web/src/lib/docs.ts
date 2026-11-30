@@ -113,10 +113,7 @@ export function parseMarkdown(content: string) {
 
 	// Remove duplicate H1 if markdown starts with it and it matches the title
 	const firstHeading = extractHeading(markdown);
-	if (
-		firstHeading &&
-		firstHeading.toLowerCase() === title.toLowerCase()
-	) {
+	if (firstHeading && firstHeading.toLowerCase() === title.toLowerCase()) {
 		markdown = markdown.replace(/^#+\s+.+\n+/, "");
 	}
 
@@ -128,9 +125,7 @@ function extractHeading(content: string): string | null {
 }
 
 function extractDescription(content: string): string | null {
-	return (
-		content.match(/^#\s+.+\n\n(.+?)(?:\n\n|$)/m)?.[1]?.trim() || null
-	);
+	return content.match(/^#\s+.+\n\n(.+?)(?:\n\n|$)/m)?.[1]?.trim() || null;
 }
 
 // --- Frontmatter Field Extraction ---
@@ -150,8 +145,7 @@ function extractFrontmatter(
 			const value = rawValue.trim();
 			if (value === "true") result[key] = true;
 			else if (value === "false") result[key] = false;
-			else if (/^\d+$/.test(value))
-				result[key] = Number.parseInt(value, 10);
+			else if (/^\d+$/.test(value)) result[key] = Number.parseInt(value, 10);
 			else result[key] = value;
 		}
 	}
@@ -180,8 +174,7 @@ function pathToMeta(path: string, content: string): DocMeta | null {
 
 	const parts = relativePath.replace(/\.md$/, "").split("/");
 	const isIndex = filename === "index.md";
-	const slug =
-		parts.join("/").replace(/\/index$/, "") || "index";
+	const slug = parts.join("/").replace(/\/index$/, "") || "index";
 	const dirPath = parts.slice(0, -1).join("/");
 
 	const { title, description } = parseMarkdown(content);
@@ -192,15 +185,8 @@ function pathToMeta(path: string, content: string): DocMeta | null {
 		dirPath,
 		title,
 		description,
-		navLabel: isIndex
-			? "Overview"
-			: ((fm.nav_title as string) || title),
-		order:
-			typeof fm.order === "number"
-				? fm.order
-				: isIndex
-					? -1
-					: 999,
+		navLabel: isIndex ? "Overview" : (fm.nav_title as string) || title,
+		order: typeof fm.order === "number" ? fm.order : isIndex ? -1 : 999,
 		hidden: fm.hidden === true,
 		isIndex,
 	};
@@ -248,22 +234,17 @@ function buildDocs() {
 		"ai/examples": "integrations/ai-providers/examples",
 		// Legacy flat operations routes → new reference/operations structure
 		operations: "reference/operations",
-		"operations/binary":
-			"reference/operations/deployment-methods/binary",
-		"operations/docker":
-			"reference/operations/deployment-methods/docker",
+		"operations/binary": "reference/operations/deployment-methods/binary",
+		"operations/docker": "reference/operations/deployment-methods/docker",
 		"operations/kubernetes":
 			"reference/operations/deployment-methods/kubernetes",
 		"operations/nginx": "reference/operations/networking/nginx",
 		"operations/ha": "reference/operations/networking/ha",
 		"operations/monitoring": "reference/operations/monitoring",
-		"operations/performance":
-			"reference/operations/advanced/performance",
+		"operations/performance": "reference/operations/advanced/performance",
 		"operations/security": "reference/operations/security",
-		"operations/troubleshooting":
-			"reference/operations/troubleshooting",
-		"operations/migration":
-			"reference/operations/advanced/migration",
+		"operations/troubleshooting": "reference/operations/troubleshooting",
+		"operations/migration": "reference/operations/advanced/migration",
 	};
 
 	for (const [oldSlug, newSlug] of Object.entries(legacyAliases)) {
@@ -314,11 +295,11 @@ function buildNavSections(metas: DocMeta[]): NavSection[] {
 		// Skip root-level pages (like docs/index.md)
 		if (meta.dirPath === "") continue;
 
-		if (!dirMap.has(meta.dirPath)) {
-			dirMap.set(meta.dirPath, { indexMeta: null, pages: [] });
+		let entry = dirMap.get(meta.dirPath);
+		if (!entry) {
+			entry = { indexMeta: null, pages: [] };
+			dirMap.set(meta.dirPath, entry);
 		}
-
-		const entry = dirMap.get(meta.dirPath)!;
 		if (meta.isIndex) {
 			entry.indexMeta = meta;
 		}
@@ -356,7 +337,7 @@ function buildDirSection(
 	if (!entry) return null;
 
 	// Find direct child directories (one level deeper)
-	const prefix = dirPath + "/";
+	const prefix = `${dirPath}/`;
 	const childDirs = [...dirMap.keys()].filter((d) => {
 		if (!d.startsWith(prefix)) return false;
 		const rest = d.slice(prefix.length);
@@ -417,11 +398,8 @@ export function findBreadcrumbTrail(
 	return [];
 }
 
-function findInSection(
-	section: NavSection,
-	slug: string,
-): NavSection[] | null {
-	if (slug === section.slug || slug.startsWith(section.slug + "/")) {
+function findInSection(section: NavSection, slug: string): NavSection[] | null {
+	if (slug === section.slug || slug.startsWith(`${section.slug}/`)) {
 		// Check subsections first for a deeper match
 		for (const sub of section.subsections) {
 			const trail = findInSection(sub, slug);

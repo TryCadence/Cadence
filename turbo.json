@@ -1,0 +1,33 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"ui": "tui",
+	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["dist/**"]
+		},
+		"@cadence/cli#build": {
+			"cache": false,
+			"outputs": ["bin/**"]
+		},
+		"generate": {
+			"cache": false
+		},
+		"test": {
+			"dependsOn": ["^build"]
+		},
+		"@cadence/cli#test": {
+			"inputs": ["**/*.go", "go.mod", "go.sum", "**/testdata/**"]
+		},
+		"lint": {},
+		"@cadence/cli#lint": {
+			"inputs": ["**/*.go", "go.mod", "go.sum"]
+		},
+		"check": {},
+		"typecheck": {},
+		"dev": {
+			"cache": false,
+			"persistent": true
+		}
+	}
+}

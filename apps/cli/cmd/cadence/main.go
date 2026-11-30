@@ -38,5 +38,5 @@ Use 'cadence --help' to see all available commands.`,
 func init() {
 	rootCmd.CompletionOptions.DisableDefaultCmd = true
 	rootCmd.PersistentFlags().StringVar(&configFile, "config", "", "config file path")
-	rootCmd.AddCommand(analyzeCmd, webCmd, configCmd, versionCmd, webhookCmd)
+	rootCmd.AddCommand(analyzeCmd, webCmd, configCmd, versionCmd, webhookCmd, strategiesCmd)
 }

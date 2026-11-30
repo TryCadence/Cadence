@@ -13,6 +13,7 @@ Complete guide to choosing and implementing the ideal deployment method for your
 |--------|----------|-----------|-------------|-----------|------|
 | **Binary** | Single server, testing, quick setup | 5 min | Single host | Minimal | Free |
 | **Docker** | Cloud-native, local development, CI/CD | 10 min | Multi-container | Basic | Free (+ infra) |
+| **Dokploy** | Self-hosted PaaS with automatic HTTPS | 10 min | Single host | Basic | Free (+ server) |
 | **systemd** | Linux servers, single instance, production | 15 min | Single host | Medium | Free (+ CPU) |
 | **Kubernetes** | Enterprise, HA, auto-scaling, multi-region | 30 min | Unlimited | Advanced | Free (+ infra) |
 
@@ -107,6 +108,7 @@ What scale do you need?
 
 - [Binary Installation](/docs/reference/operations/deployment-methods/binary) - Quick 5-minute setup
 - [Docker Deployment](/docs/reference/operations/deployment-methods/docker) - Containerized deployment
+- [Dokploy](/docs/reference/operations/deployment-methods/dokploy) - Self-hosted PaaS (how api.noslop.tech runs)
 - [systemd Service](/docs/reference/operations/deployment-methods/systemd) - Linux service management
 - [Kubernetes](/docs/reference/operations/deployment-methods/kubernetes) - Enterprise-grade deployment
 

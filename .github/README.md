@@ -20,33 +20,32 @@ Cadence analyzes suspicious commits via code patterns, velocity anomalies, and s
 
 ## Quick Start
 
+Requires [Go 1.24+](https://go.dev/dl/) and [Bun](https://bun.sh).
+
 ```bash
 git clone https://github.com/TryCadence/Cadence.git
 cd Cadence
-make build
+bun install
+bun run build          # builds the CLI (apps/cli/bin/) and the website
 ```
 
-The Makefile auto-detects your OS (PowerShell on Windows, shell on Unix/Linux/macOS).
-
 ```bash
+cd apps/cli
+
 # Generate default config
-./cadence config > cadence.yaml
+./bin/cadence config > cadence.yaml
 
 # Analyze a git repository
-./cadence analyze /path/to/repo -o report.json
+./bin/cadence analyze /path/to/repo -o report.json
 
 # Analyze a website
-./cadence web https://example.com --json --output report.json
+./bin/cadence web https://example.com --json --output report.json
+
+# List all detection strategies
+./bin/cadence strategies
 ```
 
-**Alternative build methods:**
-
-```bash
-./scripts/build.sh          # Linux/macOS
-.\scripts\build.ps1         # Windows
-.\scripts\build-all.ps1     # Cross-compile all platforms
-go build ./cmd/cadence       # Direct Go (no version injection)
-```
+Or download a prebuilt binary from [Releases](https://github.com/TryCadence/Cadence/releases).
 
 ## Usage
 
@@ -316,8 +315,27 @@ AnalysisSource → Detector → AnalysisReport → Formatter
 
 ### Project Structure
 
+This is a [Turborepo](https://turbo.build) monorepo using Bun workspaces:
+
 ```
-cmd/cadence/                   CLI commands (analyze, web, webhook, config, version)
+apps/
+  cli/                         Go CLI + analysis API server (module github.com/TryCadence/Cadence)
+  web/                         Website & docs (TanStack Start on Cloudflare Workers, noslop.tech)
+    docs/                      Documentation pages (Markdown)
+packages/
+  types/                       @cadence/types: API types + strategy registry, generated from Go
+  client/                      @cadence/client: typed REST + SSE streaming client
+  tsconfig/                    @cadence/tsconfig: shared TypeScript configs
+turbo.json                     Task pipeline
+biome.json                     Shared lint/format config
+go.work                        Go workspace
+docker-compose.yml             Self-hosted API
+```
+
+Inside `apps/cli`:
+
+```
+cmd/cadence/                   CLI commands (analyze, web, webhook, config, strategies, version)
 internal/
   analysis/                    Core analysis framework
     adapters/git/              Git repository adapter & pattern strategies
@@ -411,26 +429,62 @@ strategies:
 
 ## Development
 
+Run everything from the repo root:
+
 ```bash
-make build     # Build with version injection
-make test      # Run all tests
-make cover     # Tests with coverage
-make fmt       # Format code
-make lint      # Run linter
-make vet       # Run go vet
-make clean     # Clean build artifacts
-make help      # Show all targets
+bun install            # install JS deps (once)
+bun run dev            # API on :8000 + website on :3000
+bun run dev:api        # just the API
+bun run dev:web        # just the website
+bun run test           # Go tests + web tests
+bun run lint           # go vet + biome lint
+bun run check          # biome check
+bun run typecheck      # TypeScript
+bun run build          # build everything
+bun run generate       # regenerate website data from the CLI registry
 ```
 
+Turbo caches results, so unchanged packages are skipped. Scope to one package with
+`--filter`, e.g. `bunx turbo run test --filter=@cadence/cli`.
+
+The Go toolchain also works directly inside `apps/cli` (`go test ./...`, `make build`).
+Cross-compile every release target with `bun run build:all` from `apps/cli`.
+
+### Changing the API
+
+The HTTP API's JSON shapes live in `apps/cli/internal/api`. TypeScript types in
+`packages/types` are generated from them, so change the Go struct, then run
+`bun run generate`. CI fails if the generated files are stale.
+
+```ts
+import { CadenceClient } from "@cadence/client";
+
+const api = new CadenceClient({ baseUrl: "https://api.noslop.tech" });
+for await (const event of api.streamWebsite({ url: "https://example.com" })) {
+  if (event.type === "detection") console.log(event.data.strategy, event.data.score);
+  if (event.type === "result") console.log(event.data.assessment);
+}
+```
+
+### Adding a detection strategy
+
+1. Implement it under `apps/cli/internal/analysis/adapters/{git,web}/patterns/`.
+2. Register its metadata in `apps/cli/internal/analysis/registry.go`.
+3. Run `bun run generate`, then add display copy in `apps/web/src/lib/strategies.ts`.
+   CI fails if the generated data is stale or copy is missing.
+
+### Releasing
+
+Push a `v*` tag. GitHub Actions builds the CLI binaries with GoReleaser
+(`apps/cli/.goreleaser.yaml`) and publishes the API image to
+`ghcr.io/trycadence/cadence-api`.
+
+### Self-hosting the API
+
 ```bash
-# Run tests
-go test ./...
-
-# Run with coverage
-go test -cover ./...
-
-# Build for all platforms
-.\scripts\build-all.ps1
+cp .env.example .env   # set CADENCE_WEBHOOK_SECRET
+docker compose up -d --build
+curl http://localhost:8000/health
 ```
 
 ## FAQ

@@ -14,54 +14,22 @@ import (
 	"github.com/TryCadence/Cadence/internal/analysis/adapters/git"
 	"github.com/TryCadence/Cadence/internal/analysis/detectors"
 	"github.com/TryCadence/Cadence/internal/analysis/sources"
+	"github.com/TryCadence/Cadence/internal/api"
 	"github.com/TryCadence/Cadence/internal/logging"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
-
-// SSE event types sent to clients.
-const (
-	SSEEventProgress  = "progress"
-	SSEEventDetection = "detection"
-	SSEEventResult    = "result"
-	SSEEventError     = "error"
-)
-
-// SSEProgressEvent is sent during analysis phases.
-type SSEProgressEvent struct {
-	Phase     string  `json:"phase"`
-	Message   string  `json:"message"`
-	Current   int     `json:"current,omitempty"`
-	Total     int     `json:"total,omitempty"`
-	ElapsedMs int64   `json:"elapsed_ms,omitempty"`
-	Percent   float64 `json:"percent,omitempty"`
-}
-
-// SSEDetectionEvent is sent when a detection fires during streaming analysis.
-type SSEDetectionEvent struct {
-	Strategy    string   `json:"strategy"`
-	Detected    bool     `json:"detected"`
-	Severity    string   `json:"severity"`
-	Score       float64  `json:"score"`
-	Category    string   `json:"category"`
-	Description string   `json:"description"`
-	Examples    []string `json:"examples,omitempty"`
-}
 
 // StreamAnalyzeRepository handles POST /api/stream/repository
 // It runs analysis using the StreamingRunner and sends SSE events in real-time.
 func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 	var req AnalyzeRepositoryRequest
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid request body",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid request body"))
 	}
 
 	if req.RepositoryURL == "" {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "repository_url is required",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("repository_url is required"))
 	}
 
 	log := logging.Default().With("component", "stream_handler")
@@ -86,9 +54,7 @@ func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 		defer func() {
 			if r := recover(); r != nil {
 				log.Error("panic in stream writer", "job_id", jobID, "panic", fmt.Sprintf("%v", r))
-				writeSSE(w, SSEEventError, fiber.Map{
-					"message": fmt.Sprintf("Internal server error: %v", r),
-				})
+				writeSSE(w, SSEEventError, api.ErrorEvent{Message: fmt.Sprintf("Internal server error: %v", r)})
 			}
 		}()
 
@@ -145,9 +111,7 @@ func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 
 		if err != nil {
 			log.Error("clone failed", "error", err, "job_id", jobID)
-			writeSSE(w, SSEEventError, fiber.Map{
-				"message": fmt.Sprintf("Failed to clone repository: %s", err.Error()),
-			})
+			writeSSE(w, SSEEventError, api.ErrorEvent{Message: fmt.Sprintf("Failed to clone repository: %s", err.Error())})
 			return
 		}
 
@@ -175,15 +139,11 @@ func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 func (wh *WebhookHandlers) StreamAnalyzeWebsite(c *fiber.Ctx) error {
 	var req AnalyzeWebsiteRequest
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid request body",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid request body"))
 	}
 
 	if req.URL == "" {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "url is required",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("url is required"))
 	}
 
 	log := logging.Default().With("component", "stream_handler")
@@ -205,9 +165,7 @@ func (wh *WebhookHandlers) StreamAnalyzeWebsite(c *fiber.Ctx) error {
 		defer func() {
 			if r := recover(); r != nil {
 				log.Error("panic in stream writer", "job_id", jobID, "panic", fmt.Sprintf("%v", r))
-				writeSSE(w, SSEEventError, fiber.Map{
-					"message": fmt.Sprintf("Internal server error: %v", r),
-				})
+				writeSSE(w, SSEEventError, api.ErrorEvent{Message: fmt.Sprintf("Internal server error: %v", r)})
 			}
 		}()
 
@@ -308,9 +266,7 @@ func streamEventsToSSEWithMetrics(w *bufio.Writer, events <-chan analysis.Stream
 				if event.Error != nil {
 					log.Error("stream analysis error", "job_id", jobID, "error", event.Error)
 					metrics.RecordError(eventType, "stream")
-					writeSSE(w, SSEEventError, fiber.Map{
-						"message": event.Error.Error(),
-					})
+					writeSSE(w, SSEEventError, api.ErrorEvent{Message: event.Error.Error()})
 				}
 			}
 

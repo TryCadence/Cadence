@@ -18,6 +18,7 @@ import (
 	"github.com/TryCadence/Cadence/internal/analysis/adapters/git/patterns"
 	"github.com/TryCadence/Cadence/internal/analysis/detectors"
 	"github.com/TryCadence/Cadence/internal/analysis/sources"
+	"github.com/TryCadence/Cadence/internal/api"
 	"github.com/TryCadence/Cadence/internal/logging"
 	gogit "github.com/go-git/go-git/v5"
 	"github.com/gofiber/fiber/v2"
@@ -428,23 +429,17 @@ func (wh *WebhookHandlers) RegisterRoutes(app *fiber.App) {
 func (wh *WebhookHandlers) HandleGithubWebhook(c *fiber.Ctx) error {
 	signature := c.Get("X-Hub-Signature-256")
 	if signature == "" {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error": "missing signature",
-		})
+		return c.Status(http.StatusUnauthorized).JSON(errorJSON("missing signature"))
 	}
 
 	body := c.Body()
 	if err := wh.verifySignature(body, signature); err != nil {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error": "invalid signature",
-		})
+		return c.Status(http.StatusUnauthorized).JSON(errorJSON("invalid signature"))
 	}
 
 	var payload GithubPushPayload
 	if err := json.Unmarshal(body, &payload); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid payload",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid payload"))
 	}
 
 	// Extract branch from ref (e.g., "refs/heads/main" -> "main")
@@ -475,35 +470,27 @@ func (wh *WebhookHandlers) HandleGithubWebhook(c *fiber.Ctx) error {
 	}
 
 	if err := wh.queue.Enqueue(job); err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": err.Error(),
-		})
+		return c.Status(http.StatusInternalServerError).JSON(errorJSON(err.Error()))
 	}
 
-	return c.Status(http.StatusAccepted).JSON(fiber.Map{
-		"job_id": job.ID,
-		"status": StatusPending,
+	return c.Status(http.StatusAccepted).JSON(AnalysisResponse{
+		JobID:  job.ID,
+		Status: StatusPending,
 	})
 }
 
 func (wh *WebhookHandlers) HandleGitlabWebhook(c *fiber.Ctx) error {
 	token := c.Get("X-Gitlab-Token")
 	if token == "" || token != wh.secret {
-		return c.Status(http.StatusUnauthorized).JSON(fiber.Map{
-			"error": "invalid or missing token",
-		})
+		return c.Status(http.StatusUnauthorized).JSON(errorJSON("invalid or missing token"))
 	}
 
 	var payload map[string]interface{}
 	if err := c.BodyParser(&payload); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid payload",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid payload"))
 	}
 
-	return c.Status(http.StatusAccepted).JSON(fiber.Map{
-		"status": StatusPending,
-	})
+	return c.Status(http.StatusAccepted).JSON(api.StatusResponse{Status: StatusPending})
 }
 
 func (wh *WebhookHandlers) GetJobStatus(c *fiber.Ctx) error {
@@ -511,19 +498,17 @@ func (wh *WebhookHandlers) GetJobStatus(c *fiber.Ctx) error {
 
 	job, err := wh.queue.GetJob(jobID)
 	if err != nil {
-		return c.Status(http.StatusNotFound).JSON(fiber.Map{
-			"error": "job not found",
-		})
+		return c.Status(http.StatusNotFound).JSON(errorJSON("job not found"))
 	}
 
-	return c.JSON(fiber.Map{
-		"id":        job.ID,
-		"status":    job.Status,
-		"repo":      job.RepoName,
-		"branch":    job.Branch,
-		"timestamp": job.Timestamp,
-		"error":     job.Error,
-		"result":    job.Result,
+	return c.JSON(api.JobStatusResponse{
+		ID:        job.ID,
+		Status:    job.Status,
+		Repo:      job.RepoName,
+		Branch:    job.Branch,
+		Timestamp: job.Timestamp,
+		Error:     job.Error,
+		Result:    job.Result,
 	})
 }
 
@@ -531,28 +516,28 @@ func (wh *WebhookHandlers) ListJobs(c *fiber.Ctx) error {
 	limit := c.QueryInt("limit", 50)
 	jobs := wh.queue.ListJobs(limit)
 
-	jobList := make([]fiber.Map, 0)
+	jobList := make([]api.JobSummary, 0, len(jobs))
 	for _, job := range jobs {
-		jobList = append(jobList, fiber.Map{
-			"id":        job.ID,
-			"status":    job.Status,
-			"repo":      job.RepoName,
-			"branch":    job.Branch,
-			"timestamp": job.Timestamp,
-			"author":    job.Author,
+		jobList = append(jobList, api.JobSummary{
+			ID:        job.ID,
+			Status:    job.Status,
+			Repo:      job.RepoName,
+			Branch:    job.Branch,
+			Timestamp: job.Timestamp,
+			Author:    job.Author,
 		})
 	}
 
-	return c.JSON(fiber.Map{
-		"total": len(jobList),
-		"jobs":  jobList,
+	return c.JSON(api.JobListResponse{
+		Total: len(jobList),
+		Jobs:  jobList,
 	})
 }
 
 func (wh *WebhookHandlers) HealthCheck(c *fiber.Ctx) error {
-	return c.Status(http.StatusOK).JSON(fiber.Map{
-		"status": "ok",
-		"time":   time.Now(),
+	return c.Status(http.StatusOK).JSON(api.HealthResponse{
+		Status: "ok",
+		Time:   time.Now(),
 	})
 }
 
@@ -590,71 +575,14 @@ func NewDefaultProcessor() JobProcessor {
 	}
 }
 
-type AnalyzeRepositoryRequest struct {
-	RepositoryURL string `json:"repository_url"`
-	Branch        string `json:"branch,omitempty"`
-}
-
-type AnalyzeWebsiteRequest struct {
-	URL string `json:"url"`
-}
-
-type AnalysisResponse struct {
-	JobID  string `json:"job_id"`
-	Status string `json:"status"`
-}
-
-type JobResultResponse struct {
-	JobID    string `json:"job_id"`
-	Status   string `json:"status"`
-	Error    string `json:"error,omitempty"`
-	Progress string `json:"progress,omitempty"`
-	// Repository fields
-	RepoName          string      `json:"repo_name,omitempty"`
-	TotalCommits      int         `json:"total_commits,omitempty"`
-	SuspiciousCommits int         `json:"suspicious_commits,omitempty"`
-	Suspicions        []Suspicion `json:"suspicions,omitempty"`
-	Velocity          string      `json:"velocity,omitempty"`
-	TimeSpan          string      `json:"time_span,omitempty"`
-	UniqueAuthors     int         `json:"unique_authors,omitempty"`
-	AverageCommitSize int         `json:"average_commit_size,omitempty"`
-	OverallSuspicion  float64     `json:"overall_suspicion,omitempty"`
-	// Website fields
-	URL             string       `json:"url,omitempty"`
-	WordCount       int          `json:"word_count,omitempty"`
-	CharacterCount  int          `json:"character_count,omitempty"`
-	HeadingCount    int          `json:"heading_count,omitempty"`
-	Headings        []string     `json:"headings,omitempty"`
-	QualityScore    float64      `json:"quality_score,omitempty"`
-	ConfidenceScore int          `json:"confidence_score,omitempty"`
-	SuspicionRate   float64      `json:"suspicion_rate,omitempty"`
-	PatternCount    int          `json:"pattern_count,omitempty"`
-	Assessment      string       `json:"assessment,omitempty"`
-	WebPatterns     []WebPattern `json:"web_patterns,omitempty"`
-	PassedPatterns  []WebPattern `json:"passed_patterns,omitempty"`
-	// Cross-source metrics
-	ItemsAnalyzed  int     `json:"items_analyzed,omitempty"`
-	ItemsFlagged   int     `json:"items_flagged,omitempty"`
-	StrategiesUsed int     `json:"strategies_used,omitempty"`
-	StrategiesHit  int     `json:"strategies_hit,omitempty"`
-	AverageScore   float64 `json:"average_score,omitempty"`
-	CoverageRate   float64 `json:"coverage_rate,omitempty"`
-	// Common
-	AnalyzedAt time.Time `json:"analyzed_at,omitempty"`
-}
-
 func (wh *WebhookHandlers) AnalyzeRepository(c *fiber.Ctx) error {
 	var req AnalyzeRepositoryRequest
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid request body",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid request body"))
 	}
 
 	if req.RepositoryURL == "" {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "repository_url is required",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("repository_url is required"))
 	}
 
 	job := &WebhookJob{
@@ -666,9 +594,7 @@ func (wh *WebhookHandlers) AnalyzeRepository(c *fiber.Ctx) error {
 	}
 
 	if err := wh.queue.Enqueue(job); err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "failed to queue analysis job",
-		})
+		return c.Status(http.StatusInternalServerError).JSON(errorJSON("failed to queue analysis job"))
 	}
 
 	return c.Status(http.StatusAccepted).JSON(AnalysisResponse{
@@ -680,15 +606,11 @@ func (wh *WebhookHandlers) AnalyzeRepository(c *fiber.Ctx) error {
 func (wh *WebhookHandlers) AnalyzeWebsite(c *fiber.Ctx) error {
 	var req AnalyzeWebsiteRequest
 	if err := c.BodyParser(&req); err != nil {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid request body",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid request body"))
 	}
 
 	if req.URL == "" {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "url is required",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("url is required"))
 	}
 
 	job := &WebhookJob{
@@ -699,9 +621,7 @@ func (wh *WebhookHandlers) AnalyzeWebsite(c *fiber.Ctx) error {
 	}
 
 	if err := wh.queue.Enqueue(job); err != nil {
-		return c.Status(http.StatusInternalServerError).JSON(fiber.Map{
-			"error": "failed to queue analysis job",
-		})
+		return c.Status(http.StatusInternalServerError).JSON(errorJSON("failed to queue analysis job"))
 	}
 
 	return c.Status(http.StatusAccepted).JSON(AnalysisResponse{
@@ -713,54 +633,15 @@ func (wh *WebhookHandlers) AnalyzeWebsite(c *fiber.Ctx) error {
 func (wh *WebhookHandlers) GetJobResult(c *fiber.Ctx) error {
 	jobID := c.Params("id")
 	if jobID == "" {
-		return c.Status(http.StatusBadRequest).JSON(fiber.Map{
-			"error": "job id is required",
-		})
+		return c.Status(http.StatusBadRequest).JSON(errorJSON("job id is required"))
 	}
 
 	job, err := wh.queue.GetJob(jobID)
 	if err != nil {
-		return c.Status(http.StatusNotFound).JSON(fiber.Map{
-			"error": "job not found",
-		})
+		return c.Status(http.StatusNotFound).JSON(errorJSON("job not found"))
 	}
 
-	response := JobResultResponse{
-		JobID:    job.ID,
-		Status:   job.Status,
-		Error:    job.Error,
-		Progress: job.Progress,
-	}
-
-	if job.Result != nil {
-		// Repository fields
-		response.RepoName = job.Result.RepoName
-		response.TotalCommits = job.Result.TotalCommits
-		response.SuspiciousCommits = job.Result.SuspiciousCommits
-		response.Suspicions = job.Result.Suspicions
-		response.Velocity = job.Result.Velocity
-		response.TimeSpan = job.Result.TimeSpan
-		response.UniqueAuthors = job.Result.UniqueAuthors
-		response.AverageCommitSize = job.Result.AverageCommitSize
-		response.OverallSuspicion = job.Result.OverallSuspicion
-		// Website fields
-		response.URL = job.Result.URL
-		response.WordCount = job.Result.WordCount
-		response.CharacterCount = job.Result.CharacterCount
-		response.HeadingCount = job.Result.HeadingCount
-		response.Headings = job.Result.Headings
-		response.QualityScore = job.Result.QualityScore
-		response.ConfidenceScore = job.Result.ConfidenceScore
-		response.SuspicionRate = job.Result.SuspicionRate
-		response.PatternCount = job.Result.PatternCount
-		response.Assessment = job.Result.Assessment
-		response.WebPatterns = job.Result.WebPatterns
-		response.PassedPatterns = job.Result.PassedPatterns
-		// Common
-		response.AnalyzedAt = job.Result.AnalyzedAt
-	}
-
-	return c.JSON(response)
+	return c.JSON(jobResultResponse(job))
 }
 
 // MetricsEndpoint serves Prometheus text format metrics at GET /metrics.
@@ -782,13 +663,61 @@ func (wh *WebhookHandlers) CacheStats(c *fiber.Ctx) error {
 // CacheClear empties the analysis cache at POST /api/cache/clear.
 func (wh *WebhookHandlers) CacheClear(c *fiber.Ctx) error {
 	wh.cache.Clear()
-	return c.JSON(fiber.Map{"status": "cleared"})
+	return c.JSON(api.StatusResponse{Status: "cleared"})
 }
 
 // ListPlugins returns registered plugin metadata at GET /api/plugins.
 func (wh *WebhookHandlers) ListPlugins(c *fiber.Ctx) error {
-	return c.JSON(fiber.Map{
-		"plugins": wh.plugins.List(),
-		"count":   wh.plugins.Count(),
+	return c.JSON(api.PluginListResponse{
+		Plugins: wh.plugins.List(),
+		Count:   wh.plugins.Count(),
 	})
+}
+
+// jobResultResponse converts a queued job (and its result, if finished) to the
+// API result shape.
+func jobResultResponse(job *WebhookJob) *JobResultResponse {
+	response := &JobResultResponse{
+		JobID:    job.ID,
+		Status:   job.Status,
+		Error:    job.Error,
+		Progress: job.Progress,
+	}
+
+	if r := job.Result; r != nil {
+		// Repository fields
+		response.RepoName = r.RepoName
+		response.TotalCommits = r.TotalCommits
+		response.SuspiciousCommits = r.SuspiciousCommits
+		response.Suspicions = r.Suspicions
+		response.Velocity = r.Velocity
+		response.TimeSpan = r.TimeSpan
+		response.UniqueAuthors = r.UniqueAuthors
+		response.AverageCommitSize = r.AverageCommitSize
+		response.OverallSuspicion = r.OverallSuspicion
+		// Website fields
+		response.URL = r.URL
+		response.WordCount = r.WordCount
+		response.CharacterCount = r.CharacterCount
+		response.HeadingCount = r.HeadingCount
+		response.Headings = r.Headings
+		response.QualityScore = r.QualityScore
+		response.ConfidenceScore = r.ConfidenceScore
+		response.SuspicionRate = r.SuspicionRate
+		response.PatternCount = r.PatternCount
+		response.Assessment = r.Assessment
+		response.WebPatterns = r.WebPatterns
+		response.PassedPatterns = r.PassedPatterns
+		// Cross-source metrics
+		response.ItemsAnalyzed = r.ItemsAnalyzed
+		response.ItemsFlagged = r.ItemsFlagged
+		response.StrategiesUsed = r.StrategiesUsed
+		response.StrategiesHit = r.StrategiesHit
+		response.AverageScore = r.AverageScore
+		response.CoverageRate = r.CoverageRate
+		// Common
+		response.AnalyzedAt = r.AnalyzedAt
+	}
+
+	return response
 }

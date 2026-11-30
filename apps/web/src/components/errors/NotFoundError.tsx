@@ -1,11 +1,8 @@
-import { useRouter } from "@tanstack/react-router";
 import { Home, Search } from "lucide-react";
 import { LogoIcon } from "../Logo";
 import { Button } from "../ui/Button";
 
 export function NotFoundError() {
-	const _router = useRouter();
-
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white flex flex-col">
 			{/* Header */}

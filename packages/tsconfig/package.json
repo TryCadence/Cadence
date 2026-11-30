@@ -1,0 +1,13 @@
+{
+	"name": "@cadence/tsconfig",
+	"description": "Shared TypeScript configs for the Cadence monorepo.",
+	"private": true,
+	"files": [
+		"*.json"
+	],
+	"exports": {
+		"./base.json": "./base.json",
+		"./library.json": "./library.json",
+		"./react.json": "./react.json"
+	}
+}

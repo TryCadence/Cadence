@@ -1,0 +1,100 @@
+name: CLI
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/cli/**", "packages/types/src/*.gen.*", "go.work", ".github/workflows/cli.yml"]
+  pull_request:
+    paths: ["apps/cli/**", "packages/types/src/*.gen.*", "go.work", ".github/workflows/cli.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: apps/cli
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/cli/go.mod
+          cache-dependency-path: apps/cli/go.sum
+      - run: go mod verify
+      - run: go build -v ./...
+      - name: Run tests
+        shell: bash
+        run: go test -race -timeout 10m -coverprofile=coverage.out -covermode=atomic ./...
+      - name: Upload coverage
+        if: matrix.os == 'ubuntu-latest'
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: apps/cli/coverage.out
+          flags: cli
+          fail_ci_if_error: false
+
+  lint:
+    name: Lint, vet & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/cli/go.mod
+          cache-dependency-path: apps/cli/go.sum
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then echo "Not gofmt'd:"; echo "$unformatted"; exit 1; fi
+      - name: go mod tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - run: go vet ./...
+      - name: Generated TypeScript (@cadence/types) is up to date
+        run: |
+          go run ./cmd/cadence strategies --json -o ../../packages/types/src/strategies.gen.json
+          go run ./tools/tsgen -o ../../packages/types/src/api.gen.ts
+          git diff --exit-code -- ../../packages/types/src/ || {
+            echo "::error::packages/types is stale. Run 'bun run generate' and commit the result."
+            exit 1
+          }
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          working-directory: apps/cli
+          args: --timeout=5m
+
+  security:
+    name: Security scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gosec
+        uses: securego/gosec@v2.21.4
+        with:
+          args: "-no-fail -fmt sarif -out results.sarif ./apps/cli/..."
+      - uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results.sarif
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cadence-api:ci .

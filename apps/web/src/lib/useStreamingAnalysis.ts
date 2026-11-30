@@ -1,126 +1,114 @@
-import { useCallback, useRef, useState } from "react";
-import {
-  cadenceApi,
-  type JobResultResponse,
-  type SSEDetectionEvent,
-  type SSEProgressEvent,
-} from "@/lib/cadenceApi";
+import type {
+	AnalysisType,
+	DetectionEvent,
+	JobResultResponse,
+	ProgressEvent,
+} from "@cadence/client";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createCadenceClient } from "./api";
 
 export type StreamStatus =
-  | "idle"
-  | "connecting"
-  | "streaming"
-  | "complete"
-  | "error";
+	| "idle"
+	| "connecting"
+	| "streaming"
+	| "complete"
+	| "error";
 
 export interface StreamingState {
-  status: StreamStatus;
-  progress: SSEProgressEvent | null;
-  detections: SSEDetectionEvent[];
-  result: JobResultResponse | null;
-  error: string | null;
-  analysisType: "repository" | "website" | null;
-  targetUrl: string;
+	status: StreamStatus;
+	progress: ProgressEvent | null;
+	detections: DetectionEvent[];
+	result: JobResultResponse | null;
+	error: string | null;
+	analysisType: AnalysisType | null;
+	targetUrl: string;
 }
 
 export interface StreamingActions {
-  startAnalysis: (
-    type: "repository" | "website",
-    url: string,
-    branch?: string
-  ) => void;
-  cancel: () => void;
-  reset: () => void;
+	startAnalysis: (type: AnalysisType, url: string, branch?: string) => void;
+	cancel: () => void;
+	reset: () => void;
 }
 
 const INITIAL_STATE: StreamingState = {
-  status: "idle",
-  progress: null,
-  detections: [],
-  result: null,
-  error: null,
-  analysisType: null,
-  targetUrl: "",
+	status: "idle",
+	progress: null,
+	detections: [],
+	result: null,
+	error: null,
+	analysisType: null,
+	targetUrl: "",
 };
 
 export function useStreamingAnalysis(
-  apiUrl: string
+	apiUrl: string,
 ): [StreamingState, StreamingActions] {
-  const [state, setState] = useState<StreamingState>(INITIAL_STATE);
-  const controllerRef = useRef<AbortController | null>(null);
+	const [state, setState] = useState<StreamingState>(INITIAL_STATE);
+	const controllerRef = useRef<AbortController | null>(null);
+	const client = useMemo(() => createCadenceClient(apiUrl), [apiUrl]);
 
-  const startAnalysis = useCallback(
-    (type: "repository" | "website", url: string, branch?: string) => {
-      controllerRef.current?.abort();
+	// Abort any in-flight stream when the component unmounts.
+	useEffect(() => () => controllerRef.current?.abort(), []);
 
-      cadenceApi.setBaseUrl(apiUrl);
+	const startAnalysis = useCallback(
+		(type: AnalysisType, url: string, branch?: string) => {
+			controllerRef.current?.abort();
+			const controller = new AbortController();
+			controllerRef.current = controller;
 
-      setState({
-        status: "connecting",
-        progress: null,
-        detections: [],
-        result: null,
-        error: null,
-        analysisType: type,
-        targetUrl: url,
-      });
+			setState({
+				...INITIAL_STATE,
+				status: "connecting",
+				analysisType: type,
+				targetUrl: url,
+			});
 
-      const callbacks = {
-        onProgress: (event: SSEProgressEvent) => {
-          setState((prev) => ({
-            ...prev,
-            status: "streaming",
-            progress: event,
-          }));
-        },
-        onDetection: (event: SSEDetectionEvent) => {
-          setState((prev) => ({
-            ...prev,
-            status: "streaming",
-            detections: [...prev.detections, event],
-          }));
-        },
-        onResult: (result: JobResultResponse) => {
-          setState((prev) => ({
-            ...prev,
-            status: "complete",
-            result,
-          }));
-        },
-        onError: (message: string) => {
-          setState((prev) => ({
-            ...prev,
-            status: "error",
-            error: message,
-          }));
-        },
-      };
+			// Ignore updates from a stream that has since been replaced/cancelled.
+			const update = (fn: (prev: StreamingState) => StreamingState) => {
+				if (controllerRef.current === controller) setState(fn);
+			};
 
-      const controller =
-        type === "repository"
-          ? cadenceApi.streamRepository(url, branch, callbacks)
-          : cadenceApi.streamWebsite(url, callbacks);
+			const stream =
+				type === "repository"
+					? client.streamRepository(
+							{ repository_url: url, ...(branch && { branch }) },
+							{ signal: controller.signal },
+						)
+					: client.streamWebsite({ url }, { signal: controller.signal });
 
-      controllerRef.current = controller;
-    },
-    [apiUrl]
-  );
+			void client.consumeStream(stream, {
+				onProgress: (event) =>
+					update((prev) => ({ ...prev, status: "streaming", progress: event })),
+				onDetection: (event) =>
+					update((prev) => ({
+						...prev,
+						status: "streaming",
+						detections: [...prev.detections, event],
+					})),
+				onResult: (result) =>
+					update((prev) => ({ ...prev, status: "complete", result })),
+				onError: (message) =>
+					update((prev) => ({ ...prev, status: "error", error: message })),
+			});
+		},
+		[client],
+	);
 
-  const cancel = useCallback(() => {
-    controllerRef.current?.abort();
-    controllerRef.current = null;
-    setState((prev) => ({
-      ...prev,
-      status: "idle",
-      error: "Analysis cancelled",
-    }));
-  }, []);
+	const cancel = useCallback(() => {
+		controllerRef.current?.abort();
+		controllerRef.current = null;
+		setState((prev) => ({
+			...prev,
+			status: "idle",
+			error: "Analysis cancelled",
+		}));
+	}, []);
 
-  const reset = useCallback(() => {
-    controllerRef.current?.abort();
-    controllerRef.current = null;
-    setState(INITIAL_STATE);
-  }, []);
+	const reset = useCallback(() => {
+		controllerRef.current?.abort();
+		controllerRef.current = null;
+		setState(INITIAL_STATE);
+	}, []);
 
-  return [state, { startAnalysis, cancel, reset }];
+	return [state, { startAnalysis, cancel, reset }];
 }

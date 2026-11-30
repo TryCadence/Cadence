@@ -33,7 +33,7 @@ Quick installation of Cadence using precompiled binaries without Docker or Kuber
 
 ```bash
 # Download
-curl -L -o cadence https://github.com/your-org/cadence/releases/download/v0.3.0/cadence-darwin-arm64
+curl -L -o cadence https://github.com/TryCadence/Cadence/releases/download/v0.3.0/cadence-darwin-arm64
 chmod +x cadence
 
 # Verify (optional)
@@ -43,14 +43,14 @@ chmod +x cadence
 **macOS (Intel):**
 
 ```bash
-curl -L -o cadence https://github.com/your-org/cadence/releases/download/v0.3.0/cadence-darwin-amd64
+curl -L -o cadence https://github.com/TryCadence/Cadence/releases/download/v0.3.0/cadence-darwin-amd64
 chmod +x cadence
 ```
 
 **Linux:**
 
 ```bash
-curl -L -o cadence https://github.com/your-org/cadence/releases/download/v0.3.0/cadence-linux-amd64
+curl -L -o cadence https://github.com/TryCadence/Cadence/releases/download/v0.3.0/cadence-linux-amd64
 chmod +x cadence
 ```
 
@@ -263,7 +263,7 @@ cp cadence cadence.backup
 ### Download New Version
 
 ```bash
-curl -L -o cadence-new https://github.com/your-org/cadence/releases/download/v0.4.0/cadence-linux-amd64
+curl -L -o cadence-new https://github.com/TryCadence/Cadence/releases/download/v0.4.0/cadence-linux-amd64
 chmod +x cadence-new
 ```
 

@@ -8,7 +8,7 @@ $commit = git rev-parse --short HEAD 2>$null
 if (-not $commit) { $commit = "unknown" }
 $buildTime = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
 
-$ldflags = "-ldflags=-X github.com/trycadence/cadence/internal/version.Version=$version -X github.com/trycadence/cadence/internal/version.GitCommit=$commit -X github.com/trycadence/cadence/internal/version.BuildTime=$buildTime"
+$ldflags = "-ldflags=-X github.com/TryCadence/Cadence/internal/version.Version=$version -X github.com/TryCadence/Cadence/internal/version.GitCommit=$commit -X github.com/TryCadence/Cadence/internal/version.BuildTime=$buildTime"
 
 Write-Host "Building Cadence for all platforms..."
 Write-Host "  Version: $version"

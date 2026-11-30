@@ -1,0 +1,23 @@
+name: JS (web + packages)
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/web/**", "packages/**", "package.json", "bun.lock", "turbo.json", "biome.json", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["apps/web/**", "packages/**", "package.json", "bun.lock", "turbo.json", "biome.json", ".github/workflows/web.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check, typecheck, test & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx turbo run check typecheck test build --filter=!@cadence/cli

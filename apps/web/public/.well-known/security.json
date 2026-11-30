@@ -1,10 +1,8 @@
 {
-  "https": [
-    {
-      "match": "https://noslop.tech/.*",
-      "urls": [
-        "https://github.com/TryCadence/Website"
-      ]
-    }
-  ]
+	"https": [
+		{
+			"match": "https://noslop.tech/.*",
+			"urls": ["https://github.com/TryCadence/Website"]
+		}
+	]
 }

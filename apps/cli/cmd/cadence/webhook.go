@@ -72,17 +72,18 @@ func runWebhookServer(cmd *cobra.Command, args []string) error {
 
 	// Validate configuration
 	if webhookCfg.Secret == "" {
-		return fmt.Errorf("webhook secret is required (set via --secret flag or webhook.secret in config)")
+		return fmt.Errorf("webhook secret is required (set via --secret flag, CADENCE_WEBHOOK_SECRET, or webhook.secret in config)")
 	}
 
 	// Create server configuration
 	serverCfg := &webhook.ServerConfig{
-		Host:          webhookCfg.Host,
-		Port:          webhookCfg.Port,
-		WebhookSecret: webhookCfg.Secret,
-		MaxWorkers:    webhookCfg.MaxWorkers,
-		ReadTimeout:   time.Duration(webhookCfg.ReadTimeout) * time.Second,
-		WriteTimeout:  time.Duration(webhookCfg.WriteTimeout) * time.Second,
+		Host:           webhookCfg.Host,
+		Port:           webhookCfg.Port,
+		WebhookSecret:  webhookCfg.Secret,
+		MaxWorkers:     webhookCfg.MaxWorkers,
+		ReadTimeout:    time.Duration(webhookCfg.ReadTimeout) * time.Second,
+		WriteTimeout:   time.Duration(webhookCfg.WriteTimeout) * time.Second,
+		AllowedOrigins: webhookCfg.AllowedOrigins,
 	}
 
 	// Create analysis processor

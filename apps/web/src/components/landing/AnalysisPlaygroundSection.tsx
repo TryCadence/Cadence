@@ -24,9 +24,12 @@ export function AnalysisPlaygroundSection() {
 					{/* Features Grid */}
 					<div className="grid sm:grid-cols-2 gap-6 mb-10">
 						<div className="p-4 rounded-lg bg-white/2 border border-white/5">
-							<h3 className="text-white font-medium mb-1">Repository Analysis</h3>
+							<h3 className="text-white font-medium mb-1">
+								Repository Analysis
+							</h3>
 							<p className="text-sm text-white/40">
-								Analyze git commits for suspicious patterns and AI-generated code.
+								Analyze git commits for suspicious patterns and AI-generated
+								code.
 							</p>
 						</div>
 						<div className="p-4 rounded-lg bg-white/2 border border-white/5">
@@ -36,7 +39,9 @@ export function AnalysisPlaygroundSection() {
 							</p>
 						</div>
 						<div className="p-4 rounded-lg bg-white/2 border border-white/5">
-							<h3 className="text-white font-medium mb-1">Real-time Progress</h3>
+							<h3 className="text-white font-medium mb-1">
+								Real-time Progress
+							</h3>
 							<p className="text-sm text-white/40">
 								Watch as analysis runs with detailed status updates.
 							</p>

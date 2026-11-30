@@ -1,0 +1,332 @@
+// Command tsgen generates TypeScript types from the Go API wire format
+// (internal/api) for the @cadence/types package.
+//
+//	go run ./tools/tsgen -o ../../packages/types/src/api.gen.ts
+//
+// Struct layout comes from reflection; doc comments are copied from the
+// package source. Every type declared in internal/api must be registered
+// below, or generation fails, so the TypeScript can't silently fall behind.
+package main
+
+import (
+	"bytes"
+	"flag"
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/TryCadence/Cadence/internal/api"
+)
+
+// types maps each type declared in internal/api to a value of that type.
+var types = map[string]any{
+	"AnalyzeRepositoryRequest": api.AnalyzeRepositoryRequest{},
+	"AnalyzeWebsiteRequest":    api.AnalyzeWebsiteRequest{},
+	"ErrorResponse":            api.ErrorResponse{},
+	"AnalysisResponse":         api.AnalysisResponse{},
+	"HealthResponse":           api.HealthResponse{},
+	"Suspicion":                api.Suspicion{},
+	"WebPattern":               api.WebPattern{},
+	"JobResultResponse":        api.JobResultResponse{},
+	"JobResult":                api.JobResult{},
+	"JobStatusResponse":        api.JobStatusResponse{},
+	"JobSummary":               api.JobSummary{},
+	"JobListResponse":          api.JobListResponse{},
+	"StatusResponse":           api.StatusResponse{},
+	"StrategyInfo":             api.StrategyInfo{},
+	"PluginListResponse":       api.PluginListResponse{},
+	"StrategiesManifest":       api.StrategiesManifest{},
+	"ProgressEvent":            api.ProgressEvent{},
+	"DetectionEvent":           api.DetectionEvent{},
+	"ErrorEvent":               api.ErrorEvent{},
+}
+
+// enums are emitted as `const X = [...] as const` plus a union type.
+var enums = []struct {
+	Values   string // Go var name (also the TS const name)
+	TypeName string
+	List     []string
+}{
+	{"JobStatuses", "JobStatus", api.JobStatuses},
+	{"StreamEventTypes", "StreamEventType", api.StreamEventTypes},
+	{"AnalysisTypes", "AnalysisType", api.AnalysisTypes},
+}
+
+// streamEvents maps each SSE event name to its payload type.
+var streamEvents = [][2]string{
+	{api.EventProgress, "ProgressEvent"},
+	{api.EventDetection, "DetectionEvent"},
+	{api.EventResult, "JobResultResponse"},
+	{api.EventError, "ErrorEvent"},
+}
+
+var timeType = reflect.TypeOf(time.Time{})
+
+func main() {
+	out := flag.String("o", "", "output file (default stdout)")
+	src := flag.String("src", "internal/api", "path to the api package source")
+	flag.Parse()
+
+	code, err := generate(*src)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "tsgen:", err)
+		os.Exit(1)
+	}
+	if *out == "" {
+		fmt.Print(code)
+		return
+	}
+	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, "tsgen:", err)
+		os.Exit(1)
+	}
+	if err := os.WriteFile(*out, []byte(code), 0o644); err != nil { //nolint:gosec // generated source, world-readable is intended
+		fmt.Fprintln(os.Stderr, "tsgen:", err)
+		os.Exit(1)
+	}
+}
+
+type docs struct {
+	order  []string          // type names in declaration order
+	types  map[string]string // type doc comments
+	fields map[string]string // "Type.Field" doc comments
+}
+
+func parseDocs(dir string) (*docs, error) {
+	fset := token.NewFileSet()
+	pkgs, err := parser.ParseDir(fset, dir, func(fi os.FileInfo) bool {
+		return !strings.HasSuffix(fi.Name(), "_test.go")
+	}, parser.ParseComments)
+	if err != nil {
+		return nil, err
+	}
+	pkg, ok := pkgs["api"]
+	if !ok {
+		return nil, fmt.Errorf("package api not found in %s", dir)
+	}
+
+	d := &docs{types: map[string]string{}, fields: map[string]string{}}
+	files := make([]string, 0, len(pkg.Files))
+	for name := range pkg.Files {
+		files = append(files, name)
+	}
+	sort.Strings(files)
+
+	for _, name := range files {
+		for _, decl := range pkg.Files[name].Decls {
+			gd, ok := decl.(*ast.GenDecl)
+			if !ok || gd.Tok != token.TYPE {
+				continue
+			}
+			for _, spec := range gd.Specs {
+				ts := spec.(*ast.TypeSpec)
+				if !ts.Name.IsExported() {
+					continue
+				}
+				d.order = append(d.order, ts.Name.Name)
+				doc := ts.Doc
+				if doc == nil && len(gd.Specs) == 1 {
+					doc = gd.Doc
+				}
+				d.types[ts.Name.Name] = doc.Text()
+				if st, ok := ts.Type.(*ast.StructType); ok {
+					for _, f := range st.Fields.List {
+						text := f.Doc.Text()
+						if text == "" {
+							text = f.Comment.Text()
+						}
+						for _, n := range f.Names {
+							d.fields[ts.Name.Name+"."+n.Name] = text
+						}
+					}
+				}
+			}
+		}
+	}
+	return d, nil
+}
+
+func generate(srcDir string) (string, error) {
+	d, err := parseDocs(srcDir)
+	if err != nil {
+		return "", err
+	}
+
+	for _, name := range d.order {
+		if _, ok := types[name]; !ok {
+			return "", fmt.Errorf("type api.%s is not registered in tools/tsgen", name)
+		}
+	}
+	if len(d.order) != len(types) {
+		return "", fmt.Errorf("tsgen registers %d types but internal/api declares %d", len(types), len(d.order))
+	}
+
+	var b bytes.Buffer
+	b.WriteString("// Code generated by apps/cli/tools/tsgen from apps/cli/internal/api. DO NOT EDIT.\n")
+	b.WriteString("// Regenerate with `bun run generate` at the repo root.\n\n")
+
+	for _, e := range enums {
+		quoted := make([]string, len(e.List))
+		for i, v := range e.List {
+			quoted[i] = fmt.Sprintf("%q", v)
+		}
+		fmt.Fprintf(&b, "export const %s = [%s] as const;\n", e.Values, strings.Join(quoted, ", "))
+		fmt.Fprintf(&b, "export type %s = (typeof %s)[number];\n\n", e.TypeName, e.Values)
+	}
+
+	for _, name := range d.order {
+		t := reflect.TypeOf(types[name])
+		if t.Kind() != reflect.Struct {
+			return "", fmt.Errorf("api.%s: only struct types are supported", name)
+		}
+		writeDoc(&b, d.types[name], "")
+		fmt.Fprintf(&b, "export interface %s {\n", name)
+		if err := writeFields(&b, name, t, d); err != nil {
+			return "", err
+		}
+		b.WriteString("}\n\n")
+	}
+
+	b.WriteString("/** Payload type for each SSE event name. */\n")
+	b.WriteString("export interface StreamEventMap {\n")
+	for _, ev := range streamEvents {
+		fmt.Fprintf(&b, "\t%s: %s;\n", ev[0], ev[1])
+	}
+	b.WriteString("}\n")
+
+	return b.String(), nil
+}
+
+func writeFields(b *bytes.Buffer, typeName string, t reflect.Type, d *docs) error {
+	for i := 0; i < t.NumField(); i++ {
+		f := t.Field(i)
+		if !f.IsExported() {
+			continue
+		}
+		jsonName, opts := parseTag(f.Tag.Get("json"))
+		if jsonName == "-" {
+			continue
+		}
+		if jsonName == "" {
+			jsonName = f.Name
+		}
+
+		tsType, err := tsTypeOf(f.Type)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", typeName, f.Name, err)
+		}
+		if override := f.Tag.Get("ts"); override != "" {
+			tsType = override
+		}
+
+		optional := ""
+		if hasOpt(opts, "omitempty") && omitemptyApplies(f.Type) {
+			optional = "?"
+		} else if nullable(f.Type) && f.Tag.Get("ts") == "" {
+			// A nil slice/map/pointer without omitempty marshals as null.
+			tsType += " | null"
+		}
+
+		doc := d.fields[typeName+"."+f.Name]
+		if f.Type == timeType {
+			doc = strings.TrimSpace(doc + "\nRFC 3339 timestamp.")
+		}
+		writeDoc(b, doc, "\t")
+		fmt.Fprintf(b, "\t%s%s: %s;\n", jsonName, optional, tsType)
+	}
+	return nil
+}
+
+func tsTypeOf(t reflect.Type) (string, error) {
+	if t == timeType {
+		return "string", nil
+	}
+	switch t.Kind() {
+	case reflect.String:
+		return "string", nil
+	case reflect.Bool:
+		return "boolean", nil
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
+		reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64,
+		reflect.Float32, reflect.Float64:
+		return "number", nil
+	case reflect.Slice, reflect.Array:
+		elem, err := tsTypeOf(t.Elem())
+		if err != nil {
+			return "", err
+		}
+		return elem + "[]", nil
+	case reflect.Map:
+		if t.Key().Kind() != reflect.String {
+			return "", fmt.Errorf("map keys must be strings, got %s", t.Key())
+		}
+		elem, err := tsTypeOf(t.Elem())
+		if err != nil {
+			return "", err
+		}
+		return "Record<string, " + elem + ">", nil
+	case reflect.Ptr:
+		return tsTypeOf(t.Elem())
+	case reflect.Struct:
+		if _, ok := types[t.Name()]; !ok {
+			return "", fmt.Errorf("struct %s is not part of internal/api", t)
+		}
+		return t.Name(), nil
+	case reflect.Interface:
+		return "unknown", nil
+	default:
+		return "", fmt.Errorf("unsupported kind %s", t.Kind())
+	}
+}
+
+// omitemptyApplies reports whether encoding/json's omitempty can drop the
+// field. It has no effect on structs (including time.Time).
+func omitemptyApplies(t reflect.Type) bool {
+	return t.Kind() != reflect.Struct
+}
+
+func nullable(t reflect.Type) bool {
+	switch t.Kind() {
+	case reflect.Slice, reflect.Map, reflect.Ptr, reflect.Interface:
+		return true
+	}
+	return false
+}
+
+func parseTag(tag string) (string, []string) {
+	parts := strings.Split(tag, ",")
+	return parts[0], parts[1:]
+}
+
+func hasOpt(opts []string, want string) bool {
+	for _, o := range opts {
+		if o == want {
+			return true
+		}
+	}
+	return false
+}
+
+func writeDoc(b *bytes.Buffer, doc, indent string) {
+	doc = strings.TrimSpace(doc)
+	if doc == "" {
+		return
+	}
+	lines := strings.Split(doc, "\n")
+	if len(lines) == 1 {
+		fmt.Fprintf(b, "%s/** %s */\n", indent, lines[0])
+		return
+	}
+	fmt.Fprintf(b, "%s/**\n", indent)
+	for _, l := range lines {
+		fmt.Fprintf(b, "%s * %s\n", indent, strings.TrimRight(l, " "))
+	}
+	fmt.Fprintf(b, "%s */\n", indent)
+}

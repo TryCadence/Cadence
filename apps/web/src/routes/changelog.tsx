@@ -13,8 +13,8 @@ import {
 	Tag,
 	Wrench,
 } from "lucide-react";
-import { SiGithub, SiX } from "react-icons/si";
 import { useEffect, useState } from "react";
+import { SiGithub, SiX } from "react-icons/si";
 import { LogoIcon } from "../components/Logo";
 import { Footer } from "../components/landing/Footer";
 
@@ -239,7 +239,6 @@ function ReleaseCard({
 	release: GitHubRelease;
 	isLatest: boolean;
 }) {
-	const _version = release.tag_name.replace(/^v/, "");
 	const formattedDate = new Date(release.published_at).toLocaleDateString(
 		"en-US",
 		{

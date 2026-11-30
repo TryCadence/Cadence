@@ -5,37 +5,37 @@ import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import "highlight.js/styles/github-dark.css";
 
+import { HiOutlineExternalLink } from "react-icons/hi";
 import {
-	VscInfo,
-	VscLightbulb,
-	VscWarning,
-	VscError,
-	VscFlame,
-	VscCopy,
-	VscCheck,
-	VscLink,
-	VscChevronRight,
-	VscFileCode,
-	VscTerminalBash,
-	VscTerminalPowershell,
-	VscJson,
-	VscMarkdown,
-	VscCode,
-} from "react-icons/vsc";
-import {
-	SiTypescript,
-	SiJavascript,
+	SiCss3,
+	SiDocker,
 	SiGo,
+	SiGraphql,
+	SiHtml5,
+	SiJavascript,
 	SiPython,
 	SiRust,
-	SiDocker,
-	SiCss3,
-	SiHtml5,
 	SiToml,
-	SiGraphql,
+	SiTypescript,
 } from "react-icons/si";
 import { TbSql } from "react-icons/tb";
-import { HiOutlineExternalLink } from "react-icons/hi";
+import {
+	VscCheck,
+	VscChevronRight,
+	VscCode,
+	VscCopy,
+	VscError,
+	VscFileCode,
+	VscFlame,
+	VscInfo,
+	VscJson,
+	VscLightbulb,
+	VscLink,
+	VscMarkdown,
+	VscTerminalBash,
+	VscTerminalPowershell,
+	VscWarning,
+} from "react-icons/vsc";
 
 interface MarkdownRendererProps {
 	content: string;
@@ -153,7 +153,9 @@ function extractText(children: React.ReactNode): string {
 	if (typeof children === "string") return children;
 	if (Array.isArray(children)) return children.map(extractText).join("");
 	if (children && typeof children === "object" && "props" in children) {
-		return extractText((children as { props: { children: React.ReactNode } }).props.children);
+		return extractText(
+			(children as { props: { children: React.ReactNode } }).props.children,
+		);
 	}
 	return "";
 }
@@ -167,11 +169,23 @@ function slugify(text: string): string {
 
 // ── Callout / Admonition ─────────────────────────────────────────────────────
 
-type CalloutType = "note" | "tip" | "warning" | "important" | "caution" | "danger";
+type CalloutType =
+	| "note"
+	| "tip"
+	| "warning"
+	| "important"
+	| "caution"
+	| "danger";
 
 const CALLOUT_STYLES: Record<
 	CalloutType,
-	{ bg: string; border: string; accent: string; icon: React.ReactNode; title: string }
+	{
+		bg: string;
+		border: string;
+		accent: string;
+		icon: React.ReactNode;
+		title: string;
+	}
 > = {
 	note: {
 		bg: "bg-blue-500/8",
@@ -338,7 +352,9 @@ const markdownComponents: any = {
 					>
 						{checked && <VscCheck className="w-3 h-3 text-emerald-400" />}
 					</span>
-					<span className={`flex-1 min-w-0 ${checked ? "text-white/50 line-through" : ""}`}>
+					<span
+						className={`flex-1 min-w-0 ${checked ? "text-white/50 line-through" : ""}`}
+					>
 						{children}
 					</span>
 				</li>
@@ -366,14 +382,11 @@ const markdownComponents: any = {
 		// In react-markdown v10, `inline` prop was removed.
 		// Block code has a className (language-xxx / hljs) from rehype-highlight.
 		const isBlock =
-			Boolean(className) ||
-			(node?.properties?.className?.length ?? 0) > 0;
+			Boolean(className) || (node?.properties?.className?.length ?? 0) > 0;
 
 		if (isBlock) {
 			return (
-				<code className={`${className || ""} wrap-break-word`}>
-					{children}
-				</code>
+				<code className={`${className || ""} wrap-break-word`}>{children}</code>
 			);
 		}
 
@@ -391,7 +404,9 @@ const markdownComponents: any = {
 		const className = children?.props?.className || "";
 		const languageMatch = className.match(/language-(\w+)/);
 		const language = languageMatch ? languageMatch[1] : "";
-		const langIcon = LANG_ICONS[language] || <VscCode className="w-3.5 h-3.5" />;
+		const langIcon = LANG_ICONS[language] || (
+			<VscCode className="w-3.5 h-3.5" />
+		);
 		const langLabel = LANG_LABELS[language] || language;
 
 		return (
@@ -461,9 +476,7 @@ const markdownComponents: any = {
 	tr: ({ children, isHeader }: any) => (
 		<tr
 			className={
-				isHeader
-					? ""
-					: "hover:bg-white/3 transition-colors even:bg-white/2"
+				isHeader ? "" : "hover:bg-white/3 transition-colors even:bg-white/2"
 			}
 		>
 			{children}
@@ -529,9 +542,7 @@ const markdownComponents: any = {
 	),
 
 	// Definition list support (via raw html)
-	dl: ({ children }: any) => (
-		<dl className="my-5 space-y-4">{children}</dl>
-	),
+	dl: ({ children }: any) => <dl className="my-5 space-y-4">{children}</dl>,
 	dt: ({ children }: any) => (
 		<dt className="text-sm font-semibold text-white flex items-center gap-2">
 			<span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70 shrink-0" />

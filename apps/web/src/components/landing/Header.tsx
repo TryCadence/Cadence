@@ -1,6 +1,6 @@
 import { Menu, X } from "lucide-react";
-import { SiGithub, SiX } from "react-icons/si";
 import { useState } from "react";
+import { SiGithub, SiX } from "react-icons/si";
 import { useVersion } from "../../lib/useVersion";
 import { LogoIcon } from "../Logo";
 import { Button } from "../ui/Button";

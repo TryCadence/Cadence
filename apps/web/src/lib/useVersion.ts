@@ -36,14 +36,16 @@ async function fetchLatestVersion(): Promise<string> {
 		})
 		.catch(() => {
 			// Fallback version if fetch fails
-			return "v0.2.1";
+			return __CADENCE_VERSION__;
 		});
 
 	return fetchPromise;
 }
 
 export function useVersion(): VersionInfo {
-	const [version, setVersion] = useState<string>(cachedVersion || "v0.2.1");
+	const [version, setVersion] = useState<string>(
+		cachedVersion || __CADENCE_VERSION__,
+	);
 	const [loading, setLoading] = useState(!cachedVersion);
 	const [error, setError] = useState<string | null>(null);
 

@@ -603,7 +603,8 @@ function ExamplesPage() {
 					</p>
 					<div className="flex flex-wrap justify-center gap-4">
 						<Link
-							to="/docs/getting-started/installation"
+							to="/docs/$"
+							params={{ _splat: "getting-started/installation" }}
 							className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black font-medium hover:bg-white/90 transition-colors"
 						>
 							Get Started

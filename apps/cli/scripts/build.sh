@@ -16,7 +16,7 @@ COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 BUILD_TIME=$(date -u '+%Y-%m-%dT%H:%M:%SZ')
 
 # Build ldflags
-LDFLAGS="-X github.com/trycadence/cadence/internal/version.Version=$VERSION -X github.com/trycadence/cadence/internal/version.GitCommit=$COMMIT -X github.com/trycadence/cadence/internal/version.BuildTime=$BUILD_TIME"
+LDFLAGS="-X github.com/TryCadence/Cadence/internal/version.Version=$VERSION -X github.com/TryCadence/Cadence/internal/version.GitCommit=$COMMIT -X github.com/TryCadence/Cadence/internal/version.BuildTime=$BUILD_TIME"
 
 echo "Building Cadence..."
 echo "  Version: $VERSION"

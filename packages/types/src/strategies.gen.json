@@ -1,0 +1,351 @@
+{
+  "total": 38,
+  "counts": {
+    "git": 18,
+    "web": 20
+  },
+  "strategies": [
+    {
+      "name": "StatisticalAnomaly",
+      "category": "statistical",
+      "confidence": 0.8,
+      "description": "Detects statistical deviations from repository baseline",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "TimingAnomaly",
+      "category": "behavioral",
+      "confidence": 0.7,
+      "description": "Detects unusual timing patterns between commits",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "burst_pattern_analysis",
+      "category": "behavioral",
+      "confidence": 0.7,
+      "description": "Detects rapid-fire commit patterns suggesting batch processing",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "commit_message_analysis",
+      "category": "behavioral",
+      "confidence": 0.8,
+      "description": "Detects AI-typical commit message patterns and phrasing",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "emoji_pattern_analysis",
+      "category": "pattern",
+      "confidence": 0.4,
+      "description": "Detects excessive emoji usage in commit messages",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "error_handling_analysis",
+      "category": "pattern",
+      "confidence": 0.6,
+      "description": "Detects missing or excessive error handling typical of AI code",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "file_dispersion_analysis",
+      "category": "structural",
+      "confidence": 0.5,
+      "description": "Detects too many files changed in a single commit",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "file_extension_analysis",
+      "category": "structural",
+      "confidence": 0.5,
+      "description": "Detects suspicious bulk file creation patterns",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "merge_commit_filter",
+      "category": "structural",
+      "confidence": 0.3,
+      "description": "Analyzes merge commits for potential history rewrites",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "naming_pattern_analysis",
+      "category": "pattern",
+      "confidence": 0.7,
+      "description": "Detects generic or AI-typical variable and function naming",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "precision_analysis",
+      "category": "statistical",
+      "confidence": 0.7,
+      "description": "Detects suspiciously precise and balanced code changes",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "ratio_analysis",
+      "category": "statistical",
+      "confidence": 0.6,
+      "description": "Detects skewed addition/deletion ratios indicating generated code",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "size_analysis",
+      "category": "structural",
+      "confidence": 0.6,
+      "description": "Detects unusually large commit sizes",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "special_character_pattern_analysis",
+      "category": "pattern",
+      "confidence": 0.4,
+      "description": "Detects unusual special character patterns in commits",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "structural_consistency_analysis",
+      "category": "statistical",
+      "confidence": 0.6,
+      "description": "Detects suspiciously balanced addition/deletion ratios",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "template_pattern_analysis",
+      "category": "pattern",
+      "confidence": 0.7,
+      "description": "Detects template/boilerplate code patterns from AI generation",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "timing_analysis",
+      "category": "behavioral",
+      "confidence": 0.6,
+      "description": "Detects suspiciously short time between commits",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "velocity_analysis",
+      "category": "velocity",
+      "confidence": 0.7,
+      "description": "Detects code velocity exceeding human norms",
+      "source_types": [
+        "git"
+      ]
+    },
+    {
+      "name": "accessibility_markers",
+      "category": "accessibility",
+      "confidence": 0.3,
+      "description": "Detects missing accessibility markers and ARIA attributes",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "ai_vocabulary",
+      "category": "linguistic",
+      "confidence": 0.8,
+      "description": "Detects AI-characteristic vocabulary and word choices",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "boilerplate_text",
+      "category": "pattern",
+      "confidence": 0.7,
+      "description": "Detects common boilerplate and filler phrases",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "emoji_overuse",
+      "category": "pattern",
+      "confidence": 0.4,
+      "description": "Detects excessive emoji usage in content",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "excessive_structure",
+      "category": "structural",
+      "confidence": 0.6,
+      "description": "Detects over-structured content with excessive lists and headings",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "excessive_transitions",
+      "category": "linguistic",
+      "confidence": 0.7,
+      "description": "Detects overuse of transition words and connectors",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "form_issues",
+      "category": "accessibility",
+      "confidence": 0.3,
+      "description": "Detects form inputs missing labels, types, or names",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "generic_language",
+      "category": "linguistic",
+      "confidence": 0.7,
+      "description": "Detects excessive use of generic business language",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "generic_styling",
+      "category": "pattern",
+      "confidence": 0.4,
+      "description": "Detects lack of CSS variables, theming, and overuse of inline styles",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "hardcoded_values",
+      "category": "pattern",
+      "confidence": 0.5,
+      "description": "Detects hardcoded inline styles, pixels, and color values",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "heading_hierarchy_issues",
+      "category": "structural",
+      "confidence": 0.4,
+      "description": "Detects improper heading level order and hierarchy",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "link_text_quality",
+      "category": "accessibility",
+      "confidence": 0.4,
+      "description": "Detects generic or non-descriptive link text",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "missing_alt_text",
+      "category": "accessibility",
+      "confidence": 0.3,
+      "description": "Detects images missing alt text attributes",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "missing_nuance",
+      "category": "linguistic",
+      "confidence": 0.6,
+      "description": "Detects excessive absolute terms lacking nuance",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "overused_phrases",
+      "category": "linguistic",
+      "confidence": 0.8,
+      "description": "Detects common AI-generated filler phrases",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "perfect_grammar",
+      "category": "linguistic",
+      "confidence": 0.5,
+      "description": "Detects suspiciously consistent sentence lengths",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "repetitive_patterns",
+      "category": "pattern",
+      "confidence": 0.7,
+      "description": "Detects repetitive sentence structures and patterns",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "semantic_html_issues",
+      "category": "accessibility",
+      "confidence": 0.3,
+      "description": "Detects overuse of div tags instead of semantic HTML",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "special_characters",
+      "category": "pattern",
+      "confidence": 0.4,
+      "description": "Detects excessive special character patterns",
+      "source_types": [
+        "web"
+      ]
+    },
+    {
+      "name": "uniform_sentence_length",
+      "category": "statistical",
+      "confidence": 0.6,
+      "description": "Detects unnaturally uniform sentence lengths",
+      "source_types": [
+        "web"
+      ]
+    }
+  ]
+}

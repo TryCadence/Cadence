@@ -1,0 +1,4 @@
+{
+	"extends": "@cadence/tsconfig/library.json",
+	"include": ["src"]
+}

@@ -1,0 +1,13 @@
+{
+	"name": "@cadence/cli",
+	"description": "Cadence CLI and analysis API server (Go). Scripts wrap the Go toolchain for Turborepo.",
+	"private": true,
+	"scripts": {
+		"build": "bun scripts/build.ts",
+		"build:all": "bun scripts/build.ts --all",
+		"generate": "go run ./cmd/cadence strategies --json -o ../../packages/types/src/strategies.gen.json && go run ./tools/tsgen -o ../../packages/types/src/api.gen.ts",
+		"dev": "go run ./cmd/cadence webhook --port 8000 --secret local-dev-secret",
+		"test": "go test ./...",
+		"lint": "go vet ./..."
+	}
+}

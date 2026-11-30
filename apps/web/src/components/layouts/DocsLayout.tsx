@@ -1,29 +1,29 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import {
-	VscChevronDown,
-	VscChevronRight,
-	VscHome,
-	VscMenu,
-	VscClose,
-	VscSearch,
-	VscListTree,
-	VscRocket,
-	VscTerminal,
-	VscGraphLine,
-	VscExtensions,
-	VscPlug,
-	VscBook,
-	VscOrganization,
-	VscBeaker,
-	VscArrowLeft,
-	VscArrowRight,
-	VscSymbolMisc,
-} from "react-icons/vsc";
 import { SiGithub, SiX } from "react-icons/si";
 import {
+	VscArrowLeft,
+	VscArrowRight,
+	VscBeaker,
+	VscBook,
+	VscChevronDown,
+	VscChevronRight,
+	VscClose,
+	VscExtensions,
+	VscGraphLine,
+	VscHome,
+	VscListTree,
+	VscMenu,
+	VscOrganization,
+	VscPlug,
+	VscRocket,
+	VscSearch,
+	VscSymbolMisc,
+	VscTerminal,
+} from "react-icons/vsc";
+import {
 	findBreadcrumbTrail,
-	navSections,
 	type NavSection,
+	navSections,
 } from "../../lib/docs";
 import { useVersion } from "../../lib/useVersion";
 import { LogoIcon } from "../Logo";
@@ -291,7 +291,10 @@ export function DocsLayout({
 			<div className="flex">
 				{/* Left Sidebar - Desktop */}
 				<aside className="hidden lg:block w-64 xl:w-72 shrink-0 border-r border-white/5">
-					<div data-docs-sidebar className="sticky top-14.25 h-[calc(100dvh-57px)] overflow-y-auto overscroll-contain">
+					<div
+						data-docs-sidebar
+						className="sticky top-14.25 h-[calc(100dvh-57px)] overflow-y-auto overscroll-contain"
+					>
 						{/* Section Selector Dropdown */}
 						<div className="p-4 border-b border-white/5" data-section-dropdown>
 							<button
@@ -372,11 +375,7 @@ export function DocsLayout({
 
 						{/* Page Links for Current Section */}
 						<nav className="p-4 pb-8">
-							<NavTree
-								section={currentSection}
-								currentSlug={slug}
-								depth={0}
-							/>
+							<NavTree section={currentSection} currentSlug={slug} depth={0} />
 						</nav>
 					</div>
 				</aside>
@@ -414,7 +413,9 @@ export function DocsLayout({
 										<span className="text-sm font-medium text-white/80 group-hover:text-emerald-400 transition-colors">
 											{prevPage.label}
 										</span>
-										<span className="text-xs text-white/30">{prevPage.sectionTitle}</span>
+										<span className="text-xs text-white/30">
+											{prevPage.sectionTitle}
+										</span>
 									</a>
 								) : (
 									<a
@@ -442,7 +443,9 @@ export function DocsLayout({
 										<span className="text-sm font-medium text-white/80 group-hover:text-emerald-400 transition-colors">
 											{nextPage.label}
 										</span>
-										<span className="text-xs text-white/30">{nextPage.sectionTitle}</span>
+										<span className="text-xs text-white/30">
+											{nextPage.sectionTitle}
+										</span>
 									</a>
 								)}
 							</div>
@@ -453,7 +456,10 @@ export function DocsLayout({
 				{/* Right Sidebar - Table of Contents */}
 				{toc.length > 0 && (
 					<aside className="hidden xl:block w-64 shrink-0 border-l border-white/5">
-						<div data-docs-sidebar className="sticky top-14.25 h-[calc(100dvh-57px)] overflow-y-auto overscroll-contain p-4">
+						<div
+							data-docs-sidebar
+							className="sticky top-14.25 h-[calc(100dvh-57px)] overflow-y-auto overscroll-contain p-4"
+						>
 							<div className="flex items-center gap-2 mb-4 text-sm font-medium text-white/80">
 								<VscListTree className="w-4 h-4 text-emerald-400/60" />
 								On this page
@@ -464,11 +470,7 @@ export function DocsLayout({
 										key={item.id}
 										href={`#${item.id}`}
 										className={`block text-[13px] py-1.5 transition-colors rounded-sm ${
-											item.level === 3
-												? "pl-4"
-												: item.level === 4
-													? "pl-7"
-													: ""
+											item.level === 3 ? "pl-4" : item.level === 4 ? "pl-7" : ""
 										} ${
 											activeId === item.id
 												? "text-emerald-400 font-medium bg-emerald-400/5 pl-3 border-l-2 border-emerald-400/50"
@@ -529,7 +531,7 @@ function NavTree({
 	const isWithin =
 		currentSlug != null &&
 		(currentSlug === section.slug ||
-			currentSlug.startsWith(section.slug + "/"));
+			currentSlug.startsWith(`${section.slug}/`));
 	const [expanded, setExpanded] = useState(isWithin);
 
 	// Auto-expand when navigating into this subsection
@@ -569,9 +571,7 @@ function NavTree({
 				type="button"
 				onClick={() => setExpanded(!expanded)}
 				className={`flex items-center gap-1.5 w-full px-3 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-md transition-colors ${
-					isWithin
-						? "text-emerald-400/80"
-						: "text-white/40 hover:text-white/60"
+					isWithin ? "text-emerald-400/80" : "text-white/40 hover:text-white/60"
 				}`}
 			>
 				<VscChevronRight
