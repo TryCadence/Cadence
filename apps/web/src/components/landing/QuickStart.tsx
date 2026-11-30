@@ -75,7 +75,6 @@ function CodeBlock({ code }: { code: string }) {
 				)}
 			</button>
 			<div className="bg-[#0a0a0c] rounded-lg border border-white/5 overflow-hidden">
-				{/* Terminal header */}
 				<div className="flex items-center gap-2 px-4 py-2 border-b border-white/5 bg-[#0d0d0f]">
 					<div className="flex gap-1.5">
 						<div className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />

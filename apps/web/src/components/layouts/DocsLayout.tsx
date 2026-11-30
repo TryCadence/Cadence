@@ -29,7 +29,6 @@ import { useVersion } from "../../lib/useVersion";
 import { LogoIcon } from "../Logo";
 import { Button } from "../ui/Button";
 
-// ── Per-section icon map ─────────────────────────────────────────────────────
 
 const SECTION_ICONS: Record<string, React.ReactNode> = {
 	"getting-started": <VscRocket className="w-4 h-4" />,
@@ -49,7 +48,6 @@ function getSectionIcon(slug: string, size?: "sm" | "md") {
 	return <VscSymbolMisc className={cls} />;
 }
 
-// ── Flatten all pages for Prev/Next navigation ──────────────────────────────
 
 interface FlatPage {
 	href: string;
@@ -114,7 +112,6 @@ function extractToc(content: string): TocItem[] {
 
 function getCurrentSection(slug?: string): NavSection {
 	if (!slug) return navSections[0];
-	// Extract section from slug (e.g., "getting-started/installation" -> "getting-started")
 	const sectionSlug = slug.split("/")[0];
 	const section = navSections.find((s) => s.slug === sectionSlug);
 	return section || navSections[0];
@@ -134,7 +131,6 @@ export function DocsLayout({
 	const toc = extractToc(content || "");
 	const currentSection = getCurrentSection(slug);
 
-	// Compute prev/next pages
 	const allPages = useMemo(() => flattenAllPages(), []);
 	const currentIndex = slug
 		? allPages.findIndex((p) => p.href === `/docs/${slug}`)
@@ -167,7 +163,6 @@ export function DocsLayout({
 		return () => observer.disconnect();
 	}, [toc]);
 
-	// Lock body scroll when mobile menu is open
 	useEffect(() => {
 		if (typeof document === "undefined") return;
 		if (mobileMenuOpen) {
@@ -180,7 +175,6 @@ export function DocsLayout({
 		};
 	}, [mobileMenuOpen]);
 
-	// Close dropdown when clicking outside
 	useEffect(() => {
 		const handleClickOutside = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
@@ -194,7 +188,6 @@ export function DocsLayout({
 
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white">
-			{/* Header */}
 			<header className="sticky top-0 z-40 border-b border-white/5 bg-[#09090b]/95 backdrop-blur-md">
 				<div className="flex items-center justify-between h-14 px-4 lg:px-6">
 					<div className="flex items-center gap-4">
@@ -265,7 +258,6 @@ export function DocsLayout({
 				</div>
 			</header>
 
-			{/* Mobile Navigation Overlay */}
 			{mobileMenuOpen && (
 				<div className="fixed inset-0 z-30 lg:hidden">
 					<button
@@ -289,13 +281,11 @@ export function DocsLayout({
 			)}
 
 			<div className="flex">
-				{/* Left Sidebar - Desktop */}
 				<aside className="hidden lg:block w-64 xl:w-72 shrink-0 border-r border-white/5">
 					<div
 						data-docs-sidebar
 						className="sticky top-14.25 h-[calc(100dvh-57px)] overflow-y-auto overscroll-contain"
 					>
-						{/* Section Selector Dropdown */}
 						<div className="p-4 border-b border-white/5" data-section-dropdown>
 							<button
 								type="button"
@@ -320,7 +310,6 @@ export function DocsLayout({
 								/>
 							</button>
 
-							{/* Section Dropdown Menu */}
 							{sectionDropdownOpen && (
 								<div className="absolute left-4 right-4 mt-2 bg-[#0f0f11] border border-white/10 rounded-lg shadow-xl z-50 overflow-hidden">
 									{navSections.map((section) => (
@@ -362,7 +351,6 @@ export function DocsLayout({
 							)}
 						</div>
 
-						{/* Search (placeholder) */}
 						<div className="px-4 py-3 border-b border-white/5">
 							<div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/40 text-sm cursor-not-allowed">
 								<VscSearch className="w-4 h-4" />
@@ -373,19 +361,15 @@ export function DocsLayout({
 							</div>
 						</div>
 
-						{/* Page Links for Current Section */}
 						<nav className="p-4 pb-8">
 							<NavTree section={currentSection} currentSlug={slug} depth={0} />
 						</nav>
 					</div>
 				</aside>
 
-				{/* Main Content Area */}
 				<main className="flex-1 min-w-0">
 					<div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
-						{/* Breadcrumb */}
 						<Breadcrumb title={title} currentSlug={slug} />
-						{/* Title and Description */}
 						<div className="mb-8 lg:mb-12">
 							<h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">
 								{title}
@@ -395,10 +379,8 @@ export function DocsLayout({
 							</p>
 						</div>
 
-						{/* Content */}
 						<div className="prose prose-invert max-w-none">{children}</div>
 
-						{/* Navigation Footer */}
 						<div className="mt-16 pt-8 border-t border-white/10">
 							<div className="flex items-stretch gap-4">
 								{prevPage ? (
@@ -453,7 +435,6 @@ export function DocsLayout({
 					</div>
 				</main>
 
-				{/* Right Sidebar - Table of Contents */}
 				{toc.length > 0 && (
 					<aside className="hidden xl:block w-64 shrink-0 border-l border-white/5">
 						<div
@@ -534,7 +515,6 @@ function NavTree({
 			currentSlug.startsWith(`${section.slug}/`));
 	const [expanded, setExpanded] = useState(isWithin);
 
-	// Auto-expand when navigating into this subsection
 	useEffect(() => {
 		if (isWithin) setExpanded(true);
 	}, [isWithin]);
@@ -663,7 +643,6 @@ function MobileSectionSelector({
 
 	return (
 		<div className="space-y-4">
-			{/* Section Selector */}
 			<button
 				type="button"
 				onClick={() => setIsExpanded(!isExpanded)}
@@ -687,7 +666,6 @@ function MobileSectionSelector({
 				/>
 			</button>
 
-			{/* Expanded Section List */}
 			{isExpanded && (
 				<div className="space-y-1 pb-4 border-b border-white/10">
 					{navSections.map((section) => (
@@ -729,7 +707,6 @@ function MobileSectionSelector({
 				</div>
 			)}
 
-			{/* Page Links */}
 			<nav className="space-y-0.5">
 				<NavTree
 					section={currentSection}

@@ -46,16 +46,13 @@ function parseReleaseBody(body: string): ParsedSection[] {
 	const sections: ParsedSection[] = [];
 	const normalized = body.replace(/\r\n/g, "\n");
 
-	// Split by section headers (### Header)
 	const sectionSplit = normalized.split(/^### /m);
 
-	// First element is before any header, skip it
 	for (let i = 1; i < sectionSplit.length; i++) {
 		const part = sectionSplit[i];
 		const lines = part.split("\n");
 		const firstLine = lines[0];
 
-		// Extract section title from first line
 		const sectionTitle = firstLine;
 		const sectionContent = lines.slice(1).join("\n").trim();
 
@@ -70,7 +67,6 @@ function parseReleaseBody(body: string): ParsedSection[] {
 			type = "technical";
 		}
 
-		// Parse items - look for bullet points, numbered items, or sub-sections
 		const items: string[] = [];
 		const contentLines = sectionContent.split("\n");
 
@@ -78,10 +74,8 @@ function parseReleaseBody(body: string): ParsedSection[] {
 		let currentSubsection = "";
 
 		for (const line of contentLines) {
-			// Skip completely empty lines
 			if (!line.trim()) continue;
 
-			// Sub-section headers (#### )
 			if (line.startsWith("#### ")) {
 				if (currentItem) items.push(currentItem.trim());
 				currentSubsection = line.slice(5); // Remove "#### "
@@ -89,14 +83,12 @@ function parseReleaseBody(body: string): ParsedSection[] {
 				continue;
 			}
 
-			// Top-level bullets (not indented)
 			if (
 				(line.startsWith("- ") || line.startsWith("* ")) &&
 				!line.startsWith("  ")
 			) {
 				if (currentItem) items.push(currentItem.trim());
 				const bulletText = line.slice(2);
-				// If we have a subsection, include it with the first item
 				if (currentSubsection && currentItem === "") {
 					currentItem = `**${currentSubsection}**\n${bulletText}`;
 					currentSubsection = ""; // Consumed
@@ -104,11 +96,9 @@ function parseReleaseBody(body: string): ParsedSection[] {
 					currentItem = bulletText;
 				}
 			}
-			// Numbered items (1., 2., etc.) not indented
 			else if (/^\d+\.\s/.test(line) && !line.startsWith("  ")) {
 				if (currentItem) items.push(currentItem.trim());
 				const numberedText = line.replace(/^\d+\.\s/, "");
-				// If we have a subsection, include it with the first item
 				if (currentSubsection && currentItem === "") {
 					currentItem = `**${currentSubsection}**\n${numberedText}`;
 					currentSubsection = ""; // Consumed
@@ -116,7 +106,6 @@ function parseReleaseBody(body: string): ParsedSection[] {
 					currentItem = numberedText;
 				}
 			}
-			// Sub-items (indented bullets or numbered)
 			else if (
 				line.startsWith("  - ") ||
 				line.startsWith("  * ") ||
@@ -126,7 +115,6 @@ function parseReleaseBody(body: string): ParsedSection[] {
 					currentItem += `\n${line.trim()}`;
 				}
 			}
-			// Continuation lines (non-empty, not starting with special chars)
 			else if (line.trim() && currentItem) {
 				currentItem += `\n${line.trim()}`;
 			}
@@ -255,11 +243,9 @@ function ReleaseCard({
 
 	return (
 		<div className="relative">
-			{/* Timeline line - hidden on mobile */}
 			<div className="absolute left-6 top-14 bottom-0 w-px bg-white/10 hidden md:block" />
 
 			<div className="relative flex flex-col md:flex-row gap-4 md:gap-6">
-				{/* Timeline dot - smaller on mobile, hidden line */}
 				<div
 					className={`relative z-10 w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center shrink-0 ${
 						isLatest
@@ -272,9 +258,7 @@ function ReleaseCard({
 					/>
 				</div>
 
-				{/* Content */}
 				<div className="flex-1 pb-8 md:pb-12 min-w-0">
-					{/* Version header */}
 					<div className="flex items-center gap-2 md:gap-3 mb-2">
 						<h2 className="text-xl md:text-2xl font-bold text-white">
 							{release.tag_name}
@@ -291,7 +275,6 @@ function ReleaseCard({
 						)}
 					</div>
 
-					{/* Meta info - stacked on mobile */}
 					<div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-4 text-sm text-white/40">
 						<div className="flex items-center gap-1.5">
 							<Calendar className="w-3.5 h-3.5" />
@@ -314,7 +297,6 @@ function ReleaseCard({
 						</a>
 					</div>
 
-					{/* Release name if different from tag */}
 					{release.name && release.name !== release.tag_name && (
 						<p className="text-white/60 mb-4">{release.name}</p>
 					)}
@@ -344,7 +326,6 @@ function ReleaseCard({
 						<p className="text-white/40 italic">No release notes provided.</p>
 					)}
 
-					{/* Download assets */}
 					{release.assets.length > 0 && (
 						<div className="mt-4 pt-4 border-t border-white/5">
 							<p className="text-xs text-white/40 mb-2">Downloads</p>
@@ -401,7 +382,6 @@ function ChangelogPage() {
 				}
 
 				const data: GitHubRelease[] = await response.json();
-				// Filter out drafts
 				setReleases(data.filter((r) => !r.draft));
 			} catch (err) {
 				setError(
@@ -417,7 +397,6 @@ function ChangelogPage() {
 
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white">
-			{/* Header */}
 			<header className="sticky top-0 z-50 w-full">
 				<div className="absolute inset-0 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5" />
 				<div className="relative max-w-4xl mx-auto px-4 md:px-6">
@@ -460,7 +439,6 @@ function ChangelogPage() {
 				</div>
 			</header>
 
-			{/* Hero */}
 			<div className="relative border-b border-white/5">
 				<div className="max-w-4xl mx-auto px-4 md:px-6 py-12 md:py-16">
 					<Link
@@ -487,7 +465,6 @@ function ChangelogPage() {
 						.
 					</p>
 
-					{/* Stats */}
 					{!loading && !error && releases.length > 0 && (
 						<div className="flex flex-wrap gap-6 mt-8">
 							<div className="flex items-center gap-2 text-sm text-white/50">
@@ -509,7 +486,6 @@ function ChangelogPage() {
 				</div>
 			</div>
 
-			{/* Releases */}
 			<main className="max-w-4xl mx-auto px-4 md:px-6 py-8 md:py-12">
 				{loading && (
 					<div className="flex items-center justify-center py-20">
@@ -549,7 +525,6 @@ function ChangelogPage() {
 							))}
 						</div>
 
-						{/* Pagination */}
 						{totalPages > 1 && (
 							<div className="flex flex-wrap items-center justify-center gap-2 mt-8 pt-8 border-t border-white/5">
 								<button
@@ -591,7 +566,6 @@ function ChangelogPage() {
 					</>
 				)}
 
-				{/* End of timeline - only show on last page */}
 				{!loading && !error && releases.length > 0 && page === totalPages && (
 					<div className="flex items-center gap-4 mt-8 md:pl-6">
 						<div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0">

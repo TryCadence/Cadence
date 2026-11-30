@@ -49,7 +49,6 @@ export async function* parseSSE(body: ReadableStream<Uint8Array>): AsyncGenerato
 
 				if (field === "event") event = value;
 				else if (field === "data") data.push(value);
-				// `id` and `retry` are not used by the Cadence API.
 			}
 			buffer = buffer.slice(consumed);
 

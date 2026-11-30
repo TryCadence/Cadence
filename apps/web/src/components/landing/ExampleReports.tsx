@@ -107,7 +107,6 @@ export function ExampleReports() {
 					})}
 				</div>
 
-				{/* JSON Preview */}
 				<div className="rounded-xl bg-[#0a0a0c] border border-white/5 overflow-hidden">
 					<div className="px-4 py-2 border-b border-white/5 flex items-center justify-between bg-[#0d0d0f]">
 						<div className="flex items-center gap-2">

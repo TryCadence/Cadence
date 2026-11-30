@@ -9,13 +9,11 @@ const SITE_IMAGE = `${SITE_URL}/og-image.png`;
 const SITE_DOCS_IMAGE = `${SITE_URL}/og-docs.png`;
 const SITE_AUTHOR = "CodeMeAPixel";
 
-// Export for use in other routes
 export { SITE_URL, SITE_TITLE, SITE_IMAGE, SITE_DOCS_IMAGE, SITE_AUTHOR };
 
 export const Route = createRootRoute({
 	head: () => ({
 		meta: [
-			// Essential metadata
 			{
 				charSet: "utf-8",
 			},
@@ -31,14 +29,12 @@ export const Route = createRootRoute({
 				content: SITE_DESCRIPTION,
 			},
 
-			// Keywords
 			{
 				name: "keywords",
 				content:
 					"AI detection, content detection, git analysis, repository analysis, AI-generated code, AI-generated text, pattern detection, machine learning, code analysis, web analysis",
 			},
 
-			// Author and creator
 			{
 				name: "author",
 				content: SITE_AUTHOR,
@@ -48,7 +44,6 @@ export const Route = createRootRoute({
 				content: SITE_AUTHOR,
 			},
 
-			// Open Graph / Facebook
 			{
 				property: "og:type",
 				content: "website",
@@ -86,7 +81,6 @@ export const Route = createRootRoute({
 				content: "en_US",
 			},
 
-			// Twitter
 			{
 				name: "twitter:card",
 				content: "summary_large_image",
@@ -112,7 +106,6 @@ export const Route = createRootRoute({
 				content: "@CodeMeAPixel",
 			},
 
-			// Theme and browser
 			{
 				name: "theme-color",
 				content: "#09090b",
@@ -134,7 +127,6 @@ export const Route = createRootRoute({
 				content: SITE_TITLE,
 			},
 
-			// Microsoft/Windows
 			{
 				name: "msapplication-TileColor",
 				content: "#09090b",
@@ -144,7 +136,6 @@ export const Route = createRootRoute({
 				content: "/browserconfig.xml",
 			},
 
-			// Robots and crawlers
 			{
 				name: "robots",
 				content:
@@ -155,8 +146,6 @@ export const Route = createRootRoute({
 				content: "index, follow",
 			},
 
-			// Canonical (set in links)
-			// Additional SEO
 			{
 				name: "language",
 				content: "English",
@@ -171,19 +160,16 @@ export const Route = createRootRoute({
 			},
 		],
 		links: [
-			// Stylesheet
 			{
 				rel: "stylesheet",
 				href: appCss,
 			},
 
-			// Canonical URL
 			{
 				rel: "canonical",
 				href: SITE_URL,
 			},
 
-			// Favicon
 			{
 				rel: "icon",
 				href: "/favicon.ico",
@@ -193,26 +179,22 @@ export const Route = createRootRoute({
 				href: "/logo192.png",
 			},
 
-			// Manifest
 			{
 				rel: "manifest",
 				href: "/manifest.json",
 			},
 
-			// Humans.txt
 			{
 				rel: "author",
 				href: "/humans.txt",
 			},
 
-			// Sitemap
 			{
 				rel: "sitemap",
 				type: "application/xml",
 				href: "/sitemap.xml",
 			},
 
-			// Preconnect to external domains
 			{
 				rel: "preconnect",
 				href: "https://fonts.googleapis.com",
@@ -252,7 +234,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		<html lang="en">
 			<head>
 				<HeadContent />
-				{/* JSON-LD Structured Data */}
 				<script
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{
@@ -280,7 +261,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 						}),
 					}}
 				/>
-				{/* Ackee Analytics */}
 				<script
 					async
 					src="https://ackee.bytebrush.dev/tracker.js"

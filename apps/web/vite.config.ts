@@ -7,7 +7,6 @@ import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 
-/** Latest CLI release tag at build time; used until the GitHub API answers. */
 function latestTag(): string {
 	try {
 		return execSync("git describe --tags --abbrev=0", {

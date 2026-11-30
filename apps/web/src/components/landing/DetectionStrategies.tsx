@@ -14,7 +14,6 @@ const tabClass = (active: boolean) =>
 			: "bg-white/2 text-white/50 border border-white/5 hover:bg-white/5 hover:text-white/70"
 	}`;
 
-/** Git/Web tabbed grid of detection strategies. Data comes from the Go registry. */
 export function StrategyBrowser() {
 	const [activeTab, setActiveTab] = useState<StrategySource>("git");
 	const strategies = activeTab === "git" ? gitStrategies : webStrategies;

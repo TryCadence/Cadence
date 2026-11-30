@@ -260,7 +260,6 @@ function ExamplesPage() {
 
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white">
-			{/* Header */}
 			<header className="sticky top-0 z-50 w-full">
 				<div className="absolute inset-0 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5" />
 				<div className="relative max-w-5xl mx-auto px-4 md:px-6">
@@ -304,7 +303,6 @@ function ExamplesPage() {
 				</div>
 			</header>
 
-			{/* Hero */}
 			<div className="relative border-b border-white/5">
 				<div className="max-w-5xl mx-auto px-4 md:px-6 py-12 md:py-16">
 					<Link
@@ -325,7 +323,6 @@ function ExamplesPage() {
 				</div>
 			</div>
 
-			{/* Git Examples */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<div className="flex items-center gap-3 mb-8">
@@ -348,7 +345,6 @@ function ExamplesPage() {
 								key={example.title}
 								className="rounded-xl bg-white/2 border border-white/5 overflow-hidden"
 							>
-								{/* Header */}
 								<div className="px-5 py-4 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
 									<div>
 										<h3 className="font-semibold text-white text-lg">
@@ -375,7 +371,6 @@ function ExamplesPage() {
 										{example.description}
 									</p>
 
-									{/* Metrics */}
 									<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
 										<div className="p-3 rounded-lg bg-white/2">
 											<div className="flex items-center gap-2 text-white/40 text-xs mb-1">
@@ -415,7 +410,6 @@ function ExamplesPage() {
 										</div>
 									</div>
 
-									{/* Patterns */}
 									<div>
 										<p className="text-xs text-white/30 uppercase tracking-wide mb-3">
 											Detected Patterns
@@ -450,7 +444,6 @@ function ExamplesPage() {
 				</div>
 			</section>
 
-			{/* Web Examples */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<div className="flex items-center gap-3 mb-8">
@@ -473,7 +466,6 @@ function ExamplesPage() {
 								key={example.title}
 								className="rounded-xl bg-white/2 border border-white/5 overflow-hidden"
 							>
-								{/* Header */}
 								<div className="px-5 py-4 border-b border-white/5 flex flex-col md:flex-row md:items-center justify-between gap-4">
 									<div>
 										<h3 className="font-semibold text-white text-lg">
@@ -500,7 +492,6 @@ function ExamplesPage() {
 										{example.description}
 									</p>
 
-									{/* Stats */}
 									<div className="grid grid-cols-3 gap-4 mb-5">
 										<div className="p-3 rounded-lg bg-white/2 text-center">
 											<div className="text-white font-medium">
@@ -522,7 +513,6 @@ function ExamplesPage() {
 										</div>
 									</div>
 
-									{/* Patterns */}
 									<div>
 										<p className="text-xs text-white/30 uppercase tracking-wide mb-3">
 											Detected Patterns
@@ -557,7 +547,6 @@ function ExamplesPage() {
 				</div>
 			</section>
 
-			{/* JSON Output Example */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<div className="flex items-center gap-3 mb-8">
@@ -591,7 +580,6 @@ function ExamplesPage() {
 				</div>
 			</section>
 
-			{/* CTA */}
 			<section className="py-16 px-4 md:px-6">
 				<div className="max-w-3xl mx-auto text-center">
 					<h2 className="text-2xl md:text-3xl font-bold mb-4">
