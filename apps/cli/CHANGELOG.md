@@ -70,13 +70,14 @@ Cadence is now a single monorepo: the CLI, the analysis API and the website (nos
 
 ### Security
 
-Resolves all 44 open Dependabot alerts. `bun audit` and `govulncheck` both report no remaining vulnerabilities.
+Resolves all 44 open Dependabot alerts. `bun audit` and `govulncheck` both report no remaining vulnerabilities, including ones Cadence's code doesn't currently call.
 
 #### API and CLI (Go)
 - **Go standard library:** 28 vulnerabilities reachable from Cadence's code (in `net/http`, `crypto/tls`, `crypto/x509`, `net/url` and others) are fixed by building with Go 1.26.11
 - **`golang.org/x/crypto`** 0.45 → 0.59 and **`golang.org/x/net`** 0.47 → 0.63: SSH authentication bypasses, agent key-constraint enforcement and denial-of-service issues, plus an HTML parser DoS
 - **`go-git`** 5.16 → 5.19 and **`go-billy`** 5.6 → 5.9: path traversal, symlink following in worktree operations, and malformed-object parsing. These matter because the API clones repositories that users submit
 - **`klauspost/compress`** 1.17 → 1.20 and **`andybalholm/brotli`** 1.1 → 1.3: out-of-bounds writes and decompression issues
+- **Fiber** 2.52.12 → 2.52.16 and **fasthttp** 1.51 → 1.81: an XSS in content negotiation and an authorization bypass via double-encoded paths. Cadence's code didn't reach either, but both sit in the API's HTTP stack
 
 #### Website
 - **TanStack Start:** fixes a reflected XSS in server-function responses, plus vulnerabilities in its bundled `h3` (SSE event injection, middleware bypass, path traversal), `undici` (request smuggling, CRLF injection, WebSocket DoS) and `zod` (memory exhaustion)
