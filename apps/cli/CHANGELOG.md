@@ -7,16 +7,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
+Cadence is now a single monorepo: the CLI, the analysis API and the website (noslop.tech) live and ship together. This release focuses on making the hosted API deployable, giving the API a typed contract, and fixing several bugs that kept builds and containers from working correctly.
+
+### Upgrading
+
+- **CLI users:** no action needed. Binaries now report their real version (`cadence version` previously printed `unknown`).
+- **Docker users:** the image now runs as a non-root `cadence` user with its working directory at `/home/cadence` (was `/root`). If you mounted a config file, change the mount to `/home/cadence/.cadence.yaml`. You can also skip the file entirely and configure everything through environment variables (see below).
+- **API consumers:** all changes are additive. `GET /api/results/:id` now includes the cross-source metrics fields that the streaming `result` event already had.
+
 ### Added
-- `cadence strategies` command lists every detection strategy (`--json`, `--source git|web`, `-o file`)
-- Monorepo: CLI and website now live together (`apps/cli`, `apps/web`) with Turborepo + Bun workspaces
-- Release workflow: GoReleaser binaries and a `ghcr.io/trycadence/cadence-api` Docker image on every `v*` tag
+
+#### `cadence strategies` command
+- Lists every detection strategy with its source, category, confidence weight and description
+- `--source git|web` to filter, `--json` for machine-readable output, `-o <file>` to write to a file
+- The website's strategy lists and counts are now generated from this output instead of maintained by hand
+
+#### Configuration through environment variables
+- Every nested config key can now be set from the environment: `webhook.secret` → `CADENCE_WEBHOOK_SECRET`, `webhook.max_workers` → `CADENCE_WEBHOOK_MAX_WORKERS`, and so on (see Fixed)
+- New `webhook.allowed_origins` / `CADENCE_WEBHOOK_ALLOWED_ORIGINS`: a comma-separated CORS allowlist for browser clients. Defaults to `*`, so existing setups behave the same
+- The API now exposes the `X-Job-ID` response header to browsers
+
+#### Typed API contract
+- All request bodies, responses and SSE event payloads are defined in one place (`internal/api`). Every endpoint returns a documented JSON shape (previously several used ad-hoc maps)
+- **`@cadence/types`**: TypeScript types generated from the Go definitions, including `JobStatus`, `StreamEventType` and `AnalysisType` unions and a typed `StreamEvent`
+- **`@cadence/client`**: a typed TypeScript client for every endpoint, with SSE streaming as an async iterator or with callbacks. Works in browsers, Cloudflare Workers, Bun and Node 18+
+- CI fails if the generated types fall out of sync with the Go source
+
+#### Releases & distribution
+- Tagged releases now publish binaries automatically via GoReleaser for Linux (amd64, **arm64**), macOS (Intel, Apple Silicon) and Windows (amd64). Linux arm64 is new
+- The API server is published as a Docker image: `ghcr.io/trycadence/cadence-api` (tags: `latest`, `0.4.0`, `0.4`)
+
+#### Deployment
+- `deploy/dokploy/docker-compose.yml` and a [Dokploy deployment guide](https://noslop.tech/docs/reference/operations/deployment-methods/dokploy) (this is how `api.noslop.tech` runs)
+- `docker-compose.yml` and `.env.example` at the repo root for self-hosting the API
+
+### Changed
+
+- **Monorepo:** the CLI (`apps/cli`) and website (`apps/web`) now share one repository, built with Turborepo and Bun workspaces. Both projects' git history is preserved
+- **Docker image:** builds with Go 1.24 on Alpine 3.20, runs as a non-root user, includes a `HEALTHCHECK`, reads its secret from `CADENCE_WEBHOOK_SECRET`, and takes version info as build arguments
+- **`GET /api/results/:id`:** now includes `items_analyzed`, `items_flagged`, `strategies_used`, `strategies_hit`, `average_score` and `coverage_rate`, matching the streaming `result` event
+- **Local `docker-compose.yml`:** runs only the API. The website deploys to Cloudflare Workers and isn't containerized
 
 ### Fixed
-- Nested config keys can now be set from the environment (e.g. `CADENCE_WEBHOOK_SECRET`, `CADENCE_WEBHOOK_PORT`); previously env vars were silently ignored
-- Version info is now injected into builds; binaries reported `unknown` because ldflags used the wrong module path
-- Docker image builds again (Go 1.24 toolchain), runs as a non-root user and reads its secret from `CADENCE_WEBHOOK_SECRET`
-- Website: playground Retry button crashed; analysis page had no title or description; form labels weren't linked to inputs
+
+- **Environment variables were ignored for nested config keys.** Settings like `CADENCE_WEBHOOK_SECRET` and `CADENCE_WEBHOOK_PORT`, documented in the README, never took effect
+- **The Docker container exited on startup** with "webhook secret is required", because the secret couldn't be supplied through the environment
+- **The Docker image failed to build:** the Dockerfile used Go 1.22, but the module requires 1.24
+- **Binaries always reported version `unknown`:** the build scripts injected version info into the wrong module path
+- **CI never built release artifacts:** the job ran only on `push`, but the workflow triggered only on pull requests
+- **Website playground:** the Retry button crashed after a failed analysis, and now also keeps the branch you entered
+- **Website playground:** the streaming parser now handles CRLF line endings and multi-line `data:` fields, and an in-flight analysis is cancelled when you leave the page
+- **Website:** the `/analysis` page had no `<title>` or meta description
+- **Website accessibility:** playground form labels weren't linked to their inputs
+- **Docs:** binary download URLs used a placeholder repository
+
+### Known Issues
+
+- Website analysis needs at least 50 words of text. Shorter pages currently come back as "Likely Human-Written" instead of reporting that there wasn't enough content to analyze. This will be fixed in the next release
+
+### Technical Details
+
+- `tools/tsgen` generates TypeScript from the Go API structs. It follows `encoding/json` semantics (`omitempty` makes fields optional except on structs; nil slices, maps and pointers are typed `| null`) and copies Go doc comments into JSDoc
+- One command runs everything: `bun run dev | build | test | lint | check | typecheck | generate`. Turbo caches results per package
+- CI is split into path-filtered `CLI` and `JS` workflows; a `Release` workflow runs on `v*` tags
+- Shared `@cadence/tsconfig` presets and a root `biome.json`; line endings are normalized to LF
+- Website: 12 unused dependencies removed, every dependency pinned to an exact version, and 29 Biome errors and 19 TypeScript errors resolved. `tsc --noEmit` now runs in CI
+- New tests: env-based configuration, the CORS allowlist, the `strategies` command, strategy data drift between the CLI and the site, SSE parsing, and the API client (27 new TypeScript tests)
 
 ## [0.3.0] 2026-02-26
 
