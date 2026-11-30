@@ -2,6 +2,7 @@ package webhook
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -23,7 +24,7 @@ func TestWebhookHandlers_HealthCheck(t *testing.T) {
 	app := server.GetApp()
 
 	t.Run("health check", func(t *testing.T) {
-		req, _ := http.NewRequest("GET", "/health", http.NoBody)
+		req := httptest.NewRequest("GET", "/health", http.NoBody)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("Test() unexpected error = %v", err)
@@ -52,7 +53,7 @@ func TestWebhookHandlers_Routes(t *testing.T) {
 	app := server.GetApp()
 
 	t.Run("github webhook endpoint exists", func(t *testing.T) {
-		req, _ := http.NewRequest("POST", "/webhooks/github", http.NoBody)
+		req := httptest.NewRequest("POST", "/webhooks/github", http.NoBody)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("Test() unexpected error = %v", err)
@@ -67,7 +68,7 @@ func TestWebhookHandlers_Routes(t *testing.T) {
 	})
 
 	t.Run("list jobs endpoint exists", func(t *testing.T) {
-		req, _ := http.NewRequest("GET", "/jobs", http.NoBody)
+		req := httptest.NewRequest("GET", "/jobs", http.NoBody)
 		resp, err := app.Test(req)
 		if err != nil {
 			t.Fatalf("Test() unexpected error = %v", err)

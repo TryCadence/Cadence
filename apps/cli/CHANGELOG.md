@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-11-30
+## [0.4.1] - 2026-11-30
 
 Cadence is now a single monorepo: the CLI, the analysis API and the website (noslop.tech) live and ship together. This release makes the site and API self-hostable on Dokploy, gives the API a typed contract, resolves every open security advisory, and fixes several bugs that kept builds and containers from working correctly.
 
