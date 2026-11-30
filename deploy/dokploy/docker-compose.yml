@@ -1,14 +1,4 @@
-# Cadence on Dokploy: website (noslop.tech) + API (api.noslop.tech).
-#
-# Dokploy: Create Service -> Compose -> Provider: GitHub (TryCadence/Cadence),
-# branch main, Compose Path: ./deploy/dokploy/docker-compose.yml
-# Domains tab:
-#   noslop.tech, www.noslop.tech -> service "web", port 3000
-#   api.noslop.tech              -> service "api", port 8000
-#
-# web is built from source on every deploy (enable Auto Deploy to redeploy on push).
-# api runs the image published by .github/workflows/release.yml on each v* tag;
-# pin CADENCE_VERSION (e.g. 0.4.0) for reproducible deploys.
+# Setup: https://noslop.tech/docs/reference/operations/deployment-methods/dokploy
 
 services:
   web:
@@ -39,7 +29,7 @@ services:
       CADENCE_AI_PROVIDER: ${CADENCE_AI_PROVIDER:-}
       CADENCE_AI_KEY: ${CADENCE_AI_KEY:-}
       CADENCE_AI_MODEL: ${CADENCE_AI_MODEL:-}
-    # Repository analysis clones into /tmp; cap it so a huge repo can't fill the host.
+    # Cloned repositories live in /tmp
     tmpfs:
       - /tmp:size=2g
     deploy:

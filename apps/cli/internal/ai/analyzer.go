@@ -132,7 +132,6 @@ func truncateAtLineBoundary(s string, maxLen int) string {
 		return s
 	}
 
-	// Find the last newline before the limit
 	truncated := s[:maxLen]
 	lastNewline := strings.LastIndex(truncated, "\n")
 	if lastNewline > 0 {

@@ -41,7 +41,6 @@ interface MarkdownRendererProps {
 	content: string;
 }
 
-
 const LANG_ICONS: Record<string, React.ReactNode> = {
 	bash: <VscTerminalBash className="w-3.5 h-3.5" />,
 	sh: <VscTerminalBash className="w-3.5 h-3.5" />,
@@ -115,7 +114,6 @@ const LANG_LABELS: Record<string, string> = {
 	apache: "Apache",
 };
 
-
 function CopyButton({ text }: { text: string }) {
 	const [copied, setCopied] = useState(false);
 
@@ -145,7 +143,6 @@ function CopyButton({ text }: { text: string }) {
 	);
 }
 
-
 function extractText(children: React.ReactNode): string {
 	if (typeof children === "string") return children;
 	if (Array.isArray(children)) return children.map(extractText).join("");
@@ -163,7 +160,6 @@ function slugify(text: string): string {
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/(^-|-$)/g, "");
 }
-
 
 type CalloutType =
 	| "note"
@@ -250,7 +246,6 @@ function Callout({
 	);
 }
 
-
 function Heading({
 	level,
 	children,
@@ -281,7 +276,6 @@ function Heading({
 		</Tag>
 	);
 }
-
 
 const markdownComponents: any = {
 	h1: ({ children }: any) => <Heading level={1}>{children}</Heading>,

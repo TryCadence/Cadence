@@ -63,7 +63,6 @@ func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 
 		log.Info("SSE stream started", "job_id", jobID, "type", "repository", "url", repoURL)
 
-		// Send initial progress
 		writeSSE(w, SSEEventProgress, SSEProgressEvent{
 			Phase:   "queued",
 			Message: "Analysis job accepted",
@@ -85,7 +84,6 @@ func (wh *WebhookHandlers) StreamAnalyzeRepository(c *fiber.Ctx) error {
 			cloneErr <- cloneRepo(repoURL, tmpDir)
 		}()
 
-		// Send keepalive heartbeats every 10s while clone is in progress
 		heartbeat := time.NewTicker(10 * time.Second)
 		defer heartbeat.Stop()
 
@@ -252,12 +250,10 @@ func streamEventsToSSEWithMetrics(w *bufio.Writer, events <-chan analysis.Stream
 						"duration_ms", event.Report.Duration.Milliseconds(),
 					)
 
-					// Record metrics
 					sourceType := string(event.Report.SourceType)
 					metrics.RecordAnalysis(sourceType, event.Report.Duration)
 					metrics.RecordDetections(sourceType, event.Report.TotalDetections, event.Report.DetectionCount)
 
-					// Build the final result in the same format as the non-streaming endpoint
 					result := buildJobResult(event.Report, eventType)
 					writeSSE(w, SSEEventResult, result)
 				}
@@ -293,7 +289,6 @@ func buildJobResult(report *analysis.AnalysisReport, eventType string) *JobResul
 	}
 
 	if eventType == "api_analysis_repo" {
-		// Populate repository fields
 		if commitCount, ok := report.Metrics["commit_count"].(int); ok {
 			resp.TotalCommits = commitCount
 		}
@@ -331,7 +326,6 @@ func buildJobResult(report *analysis.AnalysisReport, eventType string) *JobResul
 			resp.OverallSuspicion = (float64(resp.SuspiciousCommits) / float64(resp.TotalCommits)) * 100
 		}
 	} else if eventType == "api_analysis_website" {
-		// Populate website fields
 		resp.URL = report.SourceID
 		resp.WebPatterns = make([]WebPattern, 0)
 		resp.PassedPatterns = make([]WebPattern, 0)
@@ -393,7 +387,6 @@ func buildJobResult(report *analysis.AnalysisReport, eventType string) *JobResul
 		}
 	}
 
-	// Cross-source metrics
 	resp.ItemsAnalyzed = report.SourceMetrics.ItemsAnalyzed
 	resp.ItemsFlagged = report.SourceMetrics.ItemsFlagged
 	resp.StrategiesUsed = report.SourceMetrics.StrategiesUsed

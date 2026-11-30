@@ -101,7 +101,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
         <div class="content">
 `)
 
-	// Assessment Section
 	sb.WriteString(`            <section class="section">
                 <h2>Assessment</h2>
 `)
@@ -140,7 +139,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 	sb.WriteString(`            </section>
 `)
 
-	// Timing Section
 	sb.WriteString(`            <section class="section">
                 <h2>Timing</h2>
                 <div class="grid">
@@ -178,7 +176,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 	sb.WriteString(`            </section>
 `)
 
-	// Source Metrics Section
 	sm := report.SourceMetrics
 	sb.WriteString(`            <section class="section">
                 <h2>Source Metrics</h2>
@@ -239,7 +236,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 	sb.WriteString(`            </section>
 `)
 
-	// Statistics Section
 	sb.WriteString(`            <section class="section">
                 <h2>Statistics</h2>
                 <div class="grid">
@@ -278,7 +274,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
             </section>
 `)
 
-	// High Severity Detections
 	highSev := report.GetDetectionsBySeverity("high")
 	if len(highSev) > 0 {
 		sb.WriteString(`            <section class="section">
@@ -307,7 +302,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 `)
 	}
 
-	// Medium Severity Detections
 	mediumSev := report.GetDetectionsBySeverity("medium")
 	if len(mediumSev) > 0 {
 		sb.WriteString(`            <section class="section">
@@ -336,7 +330,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 `)
 	}
 
-	// Low Severity Detections
 	lowSev := report.GetDetectionsBySeverity("low")
 	if len(lowSev) > 0 {
 		sb.WriteString(`            <section class="section">
@@ -361,7 +354,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 `)
 	}
 
-	// Error Section
 	if report.Error != "" {
 		sb.WriteString(`            <section class="section">
 `)
@@ -373,7 +365,6 @@ func (r *HTMLReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 `)
 	}
 
-	// Metrics Section
 	if len(report.Metrics) > 0 {
 		sb.WriteString(`            <section class="section">
                 <h2>Additional Metrics</h2>

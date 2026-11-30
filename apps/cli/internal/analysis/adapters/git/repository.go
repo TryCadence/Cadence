@@ -161,7 +161,6 @@ func (r *gitRepository) GetCommitPairs(commits []*Commit) ([]*CommitPair, error)
 			continue
 		}
 
-		// Get the actual diff content for AI analysis
 		diffContent, err := r.GetCommitDiff(previous.Hash, current.Hash)
 		if err != nil {
 			// If we can't get diff content, continue without it but log the issue
@@ -351,7 +350,6 @@ func (r *gitRepository) GetCommitDiff(fromHash, toHash string) (string, error) {
 			continue
 		}
 
-		// Check first file patch to determine if we should exclude
 		from, to := filePatches[0].Files()
 		var filePath string
 		if to != nil {

@@ -325,12 +325,10 @@ func calculateMetrics(result *JobResult, commitPairs []*git.CommitPair) {
 		return
 	}
 
-	// Calculate time span
 	firstCommitTime := commitPairs[0].Current.Timestamp
 	lastCommitTime := commitPairs[len(commitPairs)-1].Current.Timestamp
 	timeSpan := lastCommitTime.Sub(firstCommitTime)
 
-	// Format time span
 	if timeSpan.Hours() < 24 {
 		hours := int(timeSpan.Hours())
 		if hours <= 1 {
@@ -346,7 +344,6 @@ func calculateMetrics(result *JobResult, commitPairs []*git.CommitPair) {
 		result.TimeSpan = fmt.Sprintf("%d weeks", weeks)
 	}
 
-	// Calculate total additions/deletions and unique authors
 	totalAdditions := int64(0)
 	totalDeletions := int64(0)
 	authors := make(map[string]bool)
@@ -361,7 +358,6 @@ func calculateMetrics(result *JobResult, commitPairs []*git.CommitPair) {
 
 	result.UniqueAuthors = len(authors)
 
-	// Calculate velocity (additions per minute)
 	if timeSpan.Minutes() > 0 {
 		velocity := float64(totalAdditions) / timeSpan.Minutes()
 		if velocity >= 1 {
@@ -371,12 +367,10 @@ func calculateMetrics(result *JobResult, commitPairs []*git.CommitPair) {
 		}
 	}
 
-	// Calculate average commit size
 	if len(commitPairs) > 0 {
 		result.AverageCommitSize = int((totalAdditions + totalDeletions) / int64(len(commitPairs)))
 	}
 
-	// Calculate overall suspicion score (percentage of suspicious commits)
 	if result.TotalCommits > 0 {
 		result.OverallSuspicion = (float64(result.SuspiciousCommits) / float64(result.TotalCommits)) * 100
 	}
@@ -384,11 +378,9 @@ func calculateMetrics(result *JobResult, commitPairs []*git.CommitPair) {
 
 // cloneRepo is a helper function to clone a git repository
 func cloneRepo(url, dest string) error {
-	// Create a context with 2-minute timeout for clone operations
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 
-	// Use go-git to clone
 	_, err := gogit.PlainCloneContext(ctx, dest, false, &gogit.CloneOptions{
 		URL:      url,
 		Progress: nil,
@@ -397,30 +389,24 @@ func cloneRepo(url, dest string) error {
 }
 
 func (wh *WebhookHandlers) RegisterRoutes(app *fiber.App) {
-	// Webhook endpoints
 	app.Post("/webhooks/github", wh.HandleGithubWebhook)
 	app.Post("/webhooks/gitlab", wh.HandleGitlabWebhook)
 
-	// Public API endpoints for playground analysis
 	app.Post("/api/analyze/repository", wh.AnalyzeRepository)
 	app.Post("/api/analyze/website", wh.AnalyzeWebsite)
 
-	// SSE streaming endpoints
 	app.Post("/api/stream/repository", wh.StreamAnalyzeRepository)
 	app.Post("/api/stream/website", wh.StreamAnalyzeWebsite)
 
-	// Job status endpoints
 	app.Get("/jobs/:id", wh.GetJobStatus)
 	app.Get("/jobs", wh.ListJobs)
 	app.Get("/api/results/:id", wh.GetJobResult)
 
-	// Observability endpoints
 	app.Get("/metrics", wh.MetricsEndpoint)
 	app.Get("/api/metrics", wh.MetricsJSON)
 	app.Get("/api/cache/stats", wh.CacheStats)
 	app.Post("/api/cache/clear", wh.CacheClear)
 
-	// Plugin endpoints
 	app.Get("/api/plugins", wh.ListPlugins)
 
 	app.Get("/health", wh.HealthCheck)
@@ -442,7 +428,6 @@ func (wh *WebhookHandlers) HandleGithubWebhook(c *fiber.Ctx) error {
 		return c.Status(http.StatusBadRequest).JSON(errorJSON("invalid payload"))
 	}
 
-	// Extract branch from ref (e.g., "refs/heads/main" -> "main")
 	branch := strings.TrimPrefix(payload.Ref, "refs/heads/")
 
 	job := &WebhookJob{
@@ -685,7 +670,6 @@ func jobResultResponse(job *WebhookJob) *JobResultResponse {
 	}
 
 	if r := job.Result; r != nil {
-		// Repository fields
 		response.RepoName = r.RepoName
 		response.TotalCommits = r.TotalCommits
 		response.SuspiciousCommits = r.SuspiciousCommits
@@ -695,7 +679,6 @@ func jobResultResponse(job *WebhookJob) *JobResultResponse {
 		response.UniqueAuthors = r.UniqueAuthors
 		response.AverageCommitSize = r.AverageCommitSize
 		response.OverallSuspicion = r.OverallSuspicion
-		// Website fields
 		response.URL = r.URL
 		response.WordCount = r.WordCount
 		response.CharacterCount = r.CharacterCount
@@ -708,14 +691,12 @@ func jobResultResponse(job *WebhookJob) *JobResultResponse {
 		response.Assessment = r.Assessment
 		response.WebPatterns = r.WebPatterns
 		response.PassedPatterns = r.PassedPatterns
-		// Cross-source metrics
 		response.ItemsAnalyzed = r.ItemsAnalyzed
 		response.ItemsFlagged = r.ItemsFlagged
 		response.StrategiesUsed = r.StrategiesUsed
 		response.StrategiesHit = r.StrategiesHit
 		response.AverageScore = r.AverageScore
 		response.CoverageRate = r.CoverageRate
-		// Common
 		response.AnalyzedAt = r.AnalyzedAt
 	}
 

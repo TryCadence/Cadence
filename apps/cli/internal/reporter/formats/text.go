@@ -53,7 +53,6 @@ func (r *TextReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 	sb.WriteString(fmt.Sprintf("Completed At:   %s\n", report.Timing.CompletedAt.Format("2006-01-02 15:04:05.000 MST")))
 	sb.WriteString(fmt.Sprintf("Duration:       %s\n\n", formatDurationPrecise(report.Timing.Duration)))
 
-	// Phase timing breakdown
 	if len(report.Timing.Phases) > 0 {
 		sb.WriteString("Phase Breakdown:\n")
 		for _, p := range report.Timing.Phases {
@@ -79,7 +78,6 @@ func (r *TextReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 	sb.WriteString(fmt.Sprintf("  ├─ Medium Severity: %d\n", report.MediumSeverityCount))
 	sb.WriteString(fmt.Sprintf("  └─ Low Severity:    %d\n\n", report.LowSeverityCount))
 
-	// Cross-source metrics
 	sm := report.SourceMetrics
 	sb.WriteString("─────────────────────────────────────────────────────────────\n")
 	sb.WriteString("SOURCE METRICS\n")

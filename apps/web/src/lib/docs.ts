@@ -20,7 +20,6 @@
  *   hidden:      Set to true to exclude from navigation (still routable)
  */
 
-
 export interface NavLink {
 	href: string;
 	label: string;
@@ -45,7 +44,6 @@ interface DocMeta {
 	hidden: boolean;
 	isIndex: boolean;
 }
-
 
 /**
  * Parse markdown content, extracting frontmatter and returning the rendered
@@ -117,7 +115,6 @@ function extractDescription(content: string): string | null {
 	return content.match(/^#\s+.+\n\n(.+?)(?:\n\n|$)/m)?.[1]?.trim() || null;
 }
 
-
 function extractFrontmatter(
 	content: string,
 ): Record<string, string | number | boolean> {
@@ -139,7 +136,6 @@ function extractFrontmatter(
 	}
 	return result;
 }
-
 
 // Resolved at build time — all matching markdown files are bundled into the output.
 // This is compatible with Cloudflare Workers since no runtime filesystem access is needed.
@@ -177,7 +173,6 @@ function pathToMeta(path: string, content: string): DocMeta | null {
 		isIndex,
 	};
 }
-
 
 function buildDocs() {
 	const contentMap: Record<string, string> = {};
@@ -237,7 +232,6 @@ function buildDocs() {
 
 	return { contentMap, metas };
 }
-
 
 // Default ordering for top-level sections. New sections not listed here
 // sort alphabetically after the configured ones.
@@ -354,7 +348,6 @@ function buildDirSection(
 	};
 }
 
-
 /**
  * Find the chain of NavSections from root to the section containing the given slug.
  * Returns an array from outermost to innermost section.
@@ -380,7 +373,6 @@ function findInSection(section: NavSection, slug: string): NavSection[] | null {
 	}
 	return null;
 }
-
 
 const { contentMap, metas } = buildDocs();
 

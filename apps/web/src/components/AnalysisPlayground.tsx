@@ -34,7 +34,6 @@ import {
 
 type AnalysisType = CadenceAnalysisType | null;
 
-
 function getScoreColor(score: number) {
 	if (score >= 70) return "text-red-400";
 	if (score >= 40) return "text-amber-400";
@@ -110,7 +109,6 @@ function statusColor(status: StreamStatus): string {
 			return "text-white/50";
 	}
 }
-
 
 export function AnalysisPlayground() {
 	const [analysisType, setAnalysisType] = useState<AnalysisType>(null);
@@ -512,8 +510,6 @@ export function AnalysisPlayground() {
 	);
 }
 
-
-
 function StreamingProgressBar({
 	phase,
 	percent,
@@ -561,7 +557,6 @@ function StreamingProgressBar({
 		</div>
 	);
 }
-
 
 function LiveDetectionFeed({
 	detections,
@@ -653,7 +648,6 @@ function LiveDetectionFeed({
 		</div>
 	);
 }
-
 
 function RepositoryReportCard({
 	result,
@@ -805,7 +799,6 @@ function RepositoryReportCard({
 		</motion.div>
 	);
 }
-
 
 function WebsiteReportCard({
 	result,
@@ -1000,7 +993,6 @@ function WebsiteReportCard({
 		</motion.div>
 	);
 }
-
 
 function MetricCard({
 	icon,

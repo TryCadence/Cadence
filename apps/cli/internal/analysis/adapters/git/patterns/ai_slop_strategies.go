@@ -155,7 +155,6 @@ func (s *NamingPatternStrategy) analyzeCodeContent(diffContent string) (isSuspic
 	lines := strings.Split(diffContent, "\n")
 	addedLines := make([]string, 0)
 
-	// Extract only added lines (starting with +)
 	for _, line := range lines {
 		if strings.HasPrefix(line, "+") && !strings.HasPrefix(line, "+++") {
 			addedLines = append(addedLines, strings.TrimPrefix(line, "+"))
@@ -265,7 +264,6 @@ func (s *StructuralConsistencyStrategy) Detect(pair *git.CommitPair, repoStats *
 			)
 		}
 
-		// Or very consistent ratios (e.g., exactly 2:1, 3:1)
 		if isNearInteger(ratio, 0.05) || isNearInteger(1.0/ratio, 0.05) {
 			return true, fmt.Sprintf(
 				"Suspiciously consistent addition/deletion ratio: %.2f - may indicate template-based generation",
@@ -331,7 +329,6 @@ func (s *ErrorHandlingPatternStrategy) Detect(pair *git.CommitPair, repoStats *m
 		return false, ""
 	}
 
-	// Analyze actual code content if available
 	if pair.DiffContent != "" && pair.Stats.Additions > 50 {
 		return s.analyzeErrorHandling(pair.DiffContent, pair.Stats.Additions)
 	}
@@ -359,7 +356,6 @@ func (s *ErrorHandlingPatternStrategy) analyzeErrorHandling(diffContent string, 
 	lines := strings.Split(diffContent, "\n")
 	addedLines := make([]string, 0)
 
-	// Extract only added lines
 	for _, line := range lines {
 		if strings.HasPrefix(line, "+") && !strings.HasPrefix(line, "+++") {
 			addedLines = append(addedLines, strings.TrimPrefix(line, "+"))
@@ -388,7 +384,6 @@ func (s *ErrorHandlingPatternStrategy) analyzeErrorHandling(diffContent string, 
 	errorHandlingPatterns += strings.Count(codeContent, ".catch(") // JavaScript promises
 	errorHandlingPatterns += strings.Count(codeContent, "rescue")  // Ruby
 
-	// Calculate expected error handling density
 	expectedErrorHandling := len(addedLines) / 30
 
 	if additions > 100 && errorHandlingPatterns < expectedErrorHandling {
@@ -428,7 +423,6 @@ func (s *TemplatePatternStrategy) Detect(pair *git.CommitPair, repoStats *metric
 		return false, ""
 	}
 
-	// Analyze actual code content if available
 	if pair.DiffContent != "" && pair.Stats.Additions > 50 {
 		detected, reason := s.analyzeTemplatePatterns(pair.DiffContent)
 		if detected {
@@ -462,7 +456,6 @@ func (s *TemplatePatternStrategy) analyzeTemplatePatterns(diffContent string) (i
 	lines := strings.Split(diffContent, "\n")
 	addedLines := make([]string, 0)
 
-	// Extract only added lines
 	for _, line := range lines {
 		if strings.HasPrefix(line, "+") && !strings.HasPrefix(line, "+++") {
 			addedLines = append(addedLines, strings.TrimPrefix(line, "+"))

@@ -29,7 +29,6 @@ import { useVersion } from "../../lib/useVersion";
 import { LogoIcon } from "../Logo";
 import { Button } from "../ui/Button";
 
-
 const SECTION_ICONS: Record<string, React.ReactNode> = {
 	"getting-started": <VscRocket className="w-4 h-4" />,
 	cli: <VscTerminal className="w-4 h-4" />,
@@ -47,7 +46,6 @@ function getSectionIcon(slug: string, size?: "sm" | "md") {
 	if (icon) return icon;
 	return <VscSymbolMisc className={cls} />;
 }
-
 
 interface FlatPage {
 	href: string;

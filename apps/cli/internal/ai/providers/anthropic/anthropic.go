@@ -150,7 +150,6 @@ func (p *Provider) Complete(ctx context.Context, req ai.CompletionRequest) (stri
 		return "", fmt.Errorf("anthropic: API error (%s): %s", msgResp.Error.Type, msgResp.Error.Message)
 	}
 
-	// Extract text from the first text content block
 	for _, block := range msgResp.Content {
 		if block.Type == "text" {
 			return block.Text, nil

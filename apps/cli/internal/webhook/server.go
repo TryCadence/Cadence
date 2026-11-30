@@ -71,7 +71,6 @@ func NewServer(config *ServerConfig, processor JobProcessor) (*Server, error) {
 
 	handlers := NewWebhookHandlers(config.WebhookSecret, queue, nil)
 
-	// Initialise observability and plugin subsystems
 	cache := analysis.NewInMemoryCache(analysis.WithMaxSize(256))
 	metrics := analysis.NewInMemoryMetrics()
 	plugins := analysis.NewPluginManager()

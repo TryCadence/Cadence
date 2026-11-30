@@ -95,8 +95,7 @@ function parseReleaseBody(body: string): ParsedSection[] {
 				} else {
 					currentItem = bulletText;
 				}
-			}
-			else if (/^\d+\.\s/.test(line) && !line.startsWith("  ")) {
+			} else if (/^\d+\.\s/.test(line) && !line.startsWith("  ")) {
 				if (currentItem) items.push(currentItem.trim());
 				const numberedText = line.replace(/^\d+\.\s/, "");
 				if (currentSubsection && currentItem === "") {
@@ -105,8 +104,7 @@ function parseReleaseBody(body: string): ParsedSection[] {
 				} else {
 					currentItem = numberedText;
 				}
-			}
-			else if (
+			} else if (
 				line.startsWith("  - ") ||
 				line.startsWith("  * ") ||
 				/^ {2}\d+\.\s/.test(line)
@@ -114,8 +112,7 @@ function parseReleaseBody(body: string): ParsedSection[] {
 				if (currentItem) {
 					currentItem += `\n${line.trim()}`;
 				}
-			}
-			else if (line.trim() && currentItem) {
+			} else if (line.trim() && currentItem) {
 				currentItem += `\n${line.trim()}`;
 			}
 		}

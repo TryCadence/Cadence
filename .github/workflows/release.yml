@@ -20,8 +20,6 @@ jobs:
         with:
           go-version-file: apps/cli/go.mod
           cache-dependency-path: apps/cli/go.sum
-      # Release notes come from CHANGELOG.md (the website's changelog page reads
-      # them from the GitHub release), not from commit messages.
       - name: Extract release notes
         run: |
           version="${GITHUB_REF_NAME#v}"

@@ -9,11 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.4.0] - 2026-11-30
 
-Cadence is now a single monorepo: the CLI, the analysis API and the website (noslop.tech) live and ship together. This release focuses on making the hosted API deployable, giving the API a typed contract, and fixing several bugs that kept builds and containers from working correctly.
+Cadence is now a single monorepo: the CLI, the analysis API and the website (noslop.tech) live and ship together. This release makes the site and API self-hostable on Dokploy, gives the API a typed contract, resolves every open security advisory, and fixes several bugs that kept builds and containers from working correctly.
 
 ### Upgrading
 
 - **CLI users:** no action needed. Binaries now report their real version (`cadence version` previously printed `unknown`).
+- **Building from source:** Go **1.26** or newer is now required (was 1.24). Go only ships security fixes for its two newest releases, and the patched `golang.org/x/crypto` and `x/net` releases need 1.26.
 - **Docker users:** the image now runs as a non-root `cadence` user with its working directory at `/home/cadence` (was `/root`). If you mounted a config file, change the mount to `/home/cadence/.cadence.yaml`. You can also skip the file entirely and configure everything through environment variables (see below).
 - **API consumers:** all changes are additive. `GET /api/results/:id` now includes the cross-source metrics fields that the streaming `result` event already had.
 
@@ -40,15 +41,19 @@ Cadence is now a single monorepo: the CLI, the analysis API and the website (nos
 - The API server is published as a Docker image: `ghcr.io/trycadence/cadence-api` (tags: `latest`, `0.4.0`, `0.4`)
 
 #### Deployment
-- `deploy/dokploy/docker-compose.yml` and a [Dokploy deployment guide](https://noslop.tech/docs/reference/operations/deployment-methods/dokploy) (this is how `api.noslop.tech` runs)
+- `deploy/dokploy/docker-compose.yml` runs the website and API together on Dokploy, with a [deployment guide](https://noslop.tech/docs/reference/operations/deployment-methods/dokploy). This is how `noslop.tech` and `api.noslop.tech` run
+- The website can now run as a standalone server: `DEPLOY_TARGET=node` builds a fully bundled server (no `node_modules` at runtime), served by Bun with long-lived caching for fingerprinted assets. Cloudflare Workers remains the default build target
+- `apps/web/Dockerfile` builds a small, non-root image for the site, with a `/healthz` health check
 - `docker-compose.yml` and `.env.example` at the repo root for self-hosting the API
 
 ### Changed
 
 - **Monorepo:** the CLI (`apps/cli`) and website (`apps/web`) now share one repository, built with Turborepo and Bun workspaces. Both projects' git history is preserved
-- **Docker image:** builds with Go 1.24 on Alpine 3.20, runs as a non-root user, includes a `HEALTHCHECK`, reads its secret from `CADENCE_WEBHOOK_SECRET`, and takes version info as build arguments
+- **Docker image:** builds with Go 1.26 on Alpine 3.20, runs as a non-root user, includes a `HEALTHCHECK`, reads its secret from `CADENCE_WEBHOOK_SECRET`, and takes version info as build arguments
 - **`GET /api/results/:id`:** now includes `items_analyzed`, `items_flagged`, `strategies_used`, `strategies_hit`, `average_score` and `coverage_rate`, matching the streaming `result` event
-- **Local `docker-compose.yml`:** runs only the API. The website deploys to Cloudflare Workers and isn't containerized
+- **Local `docker-compose.yml`:** runs only the API. For the full stack, use `deploy/dokploy/docker-compose.yml`
+- **Go toolchain:** builds now use Go 1.26.11 (pinned in `go.mod` and `go.work`)
+- **Website build stack:** Vite 8, Vitest 5, TanStack Start 1.170, `@vitejs/plugin-react` 6, Tailwind CSS 4.3 and Wrangler 4.169, upgraded together so the versions stay compatible
 
 ### Fixed
 
@@ -63,6 +68,20 @@ Cadence is now a single monorepo: the CLI, the analysis API and the website (nos
 - **Website accessibility:** playground form labels weren't linked to their inputs
 - **Docs:** binary download URLs used a placeholder repository
 
+### Security
+
+Resolves all 44 open Dependabot alerts. `bun audit` and `govulncheck` both report no remaining vulnerabilities.
+
+#### API and CLI (Go)
+- **Go standard library:** 28 vulnerabilities reachable from Cadence's code (in `net/http`, `crypto/tls`, `crypto/x509`, `net/url` and others) are fixed by building with Go 1.26.11
+- **`golang.org/x/crypto`** 0.45 → 0.59 and **`golang.org/x/net`** 0.47 → 0.63: SSH authentication bypasses, agent key-constraint enforcement and denial-of-service issues, plus an HTML parser DoS
+- **`go-git`** 5.16 → 5.19 and **`go-billy`** 5.6 → 5.9: path traversal, symlink following in worktree operations, and malformed-object parsing. These matter because the API clones repositories that users submit
+- **`klauspost/compress`** 1.17 → 1.20 and **`andybalholm/brotli`** 1.1 → 1.3: out-of-bounds writes and decompression issues
+
+#### Website
+- **TanStack Start:** fixes a reflected XSS in server-function responses, plus vulnerabilities in its bundled `h3` (SSE event injection, middleware bypass, path traversal), `undici` (request smuggling, CRLF injection, WebSocket DoS) and `zod` (memory exhaustion)
+- **Development only:** Vite dev-server file-read and `server.fs.deny` bypasses, `launch-editor` command execution on Windows, and Vitest/Tinypool RCE gadgets. These never shipped to production, but affected anyone running the dev server
+
 ### Known Issues
 
 - Website analysis needs at least 50 words of text. Shorter pages currently come back as "Likely Human-Written" instead of reporting that there wasn't enough content to analyze. This will be fixed in the next release
@@ -74,6 +93,8 @@ Cadence is now a single monorepo: the CLI, the analysis API and the website (nos
 - CI is split into path-filtered `CLI` and `JS` workflows; a `Release` workflow runs on `v*` tags
 - Shared `@cadence/tsconfig` presets and a root `biome.json`; line endings are normalized to LF
 - Website: 12 unused dependencies removed, every dependency pinned to an exact version, and 29 Biome errors and 19 TypeScript errors resolved. `tsc --noEmit` now runs in CI
+- Removed about 360 lines of narrating comments (section labels, comments restating the code) across the Go and TypeScript sources; comments explaining non-obvious decisions were kept
+- `server.ts` is typechecked with its own Bun-specific config, so server-only APIs can't leak into browser code
 - New tests: env-based configuration, the CORS allowlist, the `strategies` command, strategy data drift between the CLI and the site, SSE parsing, and the API client (27 new TypeScript tests)
 
 ## [0.3.0] 2026-02-26

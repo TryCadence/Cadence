@@ -57,7 +57,6 @@ func CalculateBaseline(pairs []*git.CommitPair) *RepositoryBaseline {
 
 	baseline := &RepositoryBaseline{}
 
-	// Collect raw values for trimmed statistics
 	additions := make([]float64, 0, len(pairs))
 	deletions := make([]float64, 0, len(pairs))
 	var sumFiles float64
@@ -208,7 +207,6 @@ func DetectStatisticalAnomalies(pair *git.CommitPair, baseline *RepositoryBaseli
 			})
 		}
 
-		// Extreme outlier for very large commits
 		if commitSize > baseline.Q3CommitSize+int64(3*float64(iqr)) {
 			anomalies = append(anomalies, &StatisticalAnomaly{
 				Type:          AnomalyOutlierSize,

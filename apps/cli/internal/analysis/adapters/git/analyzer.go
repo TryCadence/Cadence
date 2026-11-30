@@ -25,7 +25,6 @@ func CalculateAuthorDiversity(commits []*Commit) float64 {
 		}
 	}
 
-	// Normalize to 0-1
 	maxEntropy := math.Log2(float64(len(authorCounts)))
 	if maxEntropy == 0 {
 		return 0
