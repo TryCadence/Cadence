@@ -20,10 +20,23 @@ function latestTag(): string {
 	}
 }
 
+/**
+ * Production build target:
+ *   cloudflare (default)  Cloudflare Workers via wrangler
+ *   node                  standalone server (Docker / Dokploy), see server.ts
+ */
+const deployTarget = process.env.DEPLOY_TARGET ?? "cloudflare";
+
 const config = defineConfig(({ mode }) => ({
 	define: {
 		__CADENCE_VERSION__: JSON.stringify(latestTag()),
 	},
+	// Node target: bundle all dependencies into dist/server so the runtime
+	// image needs no node_modules.
+	ssr:
+		mode === "production" && deployTarget === "node"
+			? { noExternal: true }
+			: undefined,
 	server: {
 		port: 39249,
 		host: "0.0.0.0",
@@ -31,7 +44,7 @@ const config = defineConfig(({ mode }) => ({
 	},
 	plugins: [
 		devtools(),
-		...(mode === "production"
+		...(mode === "production" && deployTarget === "cloudflare"
 			? [
 					cloudflare({
 						configPath: "./wrangler.jsonc",

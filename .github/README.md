@@ -479,6 +479,14 @@ Push a `v*` tag. GitHub Actions builds the CLI binaries with GoReleaser
 (`apps/cli/.goreleaser.yaml`) and publishes the API image to
 `ghcr.io/trycadence/cadence-api`.
 
+### Deploying
+
+The website and API run together on [Dokploy](https://dokploy.com) from
+`deploy/dokploy/docker-compose.yml`: the site is built from source on each push to
+`main`, and the API runs the released image. See the
+[Dokploy guide](https://noslop.tech/docs/reference/operations/deployment-methods/dokploy).
+The site can still be built for Cloudflare Workers (`bun run deploy` in `apps/web`).
+
 ### Self-hosting the API
 
 ```bash

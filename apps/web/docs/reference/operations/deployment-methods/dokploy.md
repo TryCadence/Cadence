@@ -1,19 +1,27 @@
 ---
 title: Dokploy Deployment
-description: Run the Cadence API on Dokploy using the published Docker image
+description: Run the Cadence website and API on Dokploy
 ---
 
 # Dokploy Deployment
 
-[Dokploy](https://dokploy.com) is a self-hosted PaaS that runs Docker Compose apps behind Traefik with automatic HTTPS. This is how the hosted API at `api.noslop.tech` runs.
+[Dokploy](https://dokploy.com) is a self-hosted PaaS that runs Docker Compose apps behind Traefik with automatic HTTPS. This is how `noslop.tech` and `api.noslop.tech` run.
 
-The deployment uses the prebuilt image `ghcr.io/trycadence/cadence-api`, which is published automatically for every release tag. The Dokploy server never builds Cadence itself.
+One compose project, [`deploy/dokploy/docker-compose.yml`](https://github.com/TryCadence/Cadence/blob/main/deploy/dokploy/docker-compose.yml), runs two services:
+
+| Service | What | Source | Updates when |
+|---------|------|--------|--------------|
+| `web` | Website and docs (Bun server, port 3000) | Built from the repo by Dokploy | You push to `main` (with Auto Deploy) |
+| `api` | Analysis API (port 8000) | `ghcr.io/trycadence/cadence-api` | You tag a release |
+
+The API ships only tagged releases, while the site can change with every push.
 
 ## 1. Create the service
 
 1. In Dokploy, open your project and choose **Create Service → Compose**.
 2. **Provider:** GitHub, repository `TryCadence/Cadence`, branch `main`.
 3. **Compose Path:** `./deploy/dokploy/docker-compose.yml`
+4. Turn on **Auto Deploy** so pushes to `main` rebuild the site.
 
 ## 2. Set environment variables
 
@@ -23,10 +31,13 @@ In the service's **Environment** tab:
 # Required: shared secret for GitHub/GitLab webhook signatures
 CADENCE_WEBHOOK_SECRET=<generate with: openssl rand -hex 32>
 
-# Browser origins allowed to call the API (CORS). Defaults to noslop.tech.
+# Public URL the website calls from the browser (baked in at build time)
+CADENCE_PUBLIC_API_URL=https://api.noslop.tech
+
+# Browser origins allowed to call the API (CORS). Must include the site's domains.
 CADENCE_WEBHOOK_ALLOWED_ORIGINS=https://noslop.tech,https://www.noslop.tech
 
-# Image tag to run. Pin a version for reproducible deploys; "latest" follows releases.
+# API image tag. Pin a version for reproducible deploys; "latest" follows releases.
 CADENCE_VERSION=latest
 
 # Optional: AI-assisted analysis
@@ -37,43 +48,69 @@ CADENCE_AI_KEY=
 
 Any setting in `cadence.yaml` can be supplied this way: `webhook.max_workers` becomes `CADENCE_WEBHOOK_MAX_WORKERS`, and so on.
 
-## 3. Add the domain
+## 3. Add the domains
 
-In the **Domains** tab, add:
+In the **Domains** tab:
 
-| Field | Value |
-|-------|-------|
-| Host | `api.noslop.tech` |
-| Service | `cadence-api` |
-| Container port | `8000` |
-| HTTPS | On (Let's Encrypt) |
+| Host | Service | Port | HTTPS |
+|------|---------|------|-------|
+| `noslop.tech` | `web` | `3000` | On |
+| `www.noslop.tech` | `web` | `3000` | On |
+| `api.noslop.tech` | `api` | `8000` | On |
 
-Point a DNS `A` record for `api.noslop.tech` at the Dokploy server. If the domain is proxied through Cloudflare, set the SSL mode to **Full (strict)**, and make sure the proxy doesn't buffer `text/event-stream` responses. The analysis playground streams results over SSE.
+Point DNS `A` records for all three hosts at the Dokploy server.
+
+If DNS is on Cloudflare:
+- **Moving off Cloudflare Workers:** first remove the Worker's custom domains (`noslop.tech`, `www.noslop.tech`) in the Cloudflare dashboard and disconnect its Git builds. Otherwise Cloudflare keeps serving the old site.
+- **Proxied records:** set SSL mode to **Full (strict)**, and don't buffer `text/event-stream` on `api.noslop.tech`, because the playground streams results over SSE.
 
 ## 4. Deploy and verify
 
 Click **Deploy**, then:
 
 ```bash
-curl https://api.noslop.tech/health
-# {"status":"ok","time":"..."}
+curl -I https://noslop.tech            # 200
+curl https://noslop.tech/healthz       # ok
+curl https://api.noslop.tech/health    # {"status":"ok",...}
 
-# CORS: the site's origin is echoed back, others get no header
+# CORS: the site's origin is echoed back
 curl -sI -H "Origin: https://noslop.tech" https://api.noslop.tech/health | grep -i access-control-allow-origin
 ```
 
+Then open the [analysis playground](https://noslop.tech/analysis). If it shows "API Unavailable", check the CORS allowlist and `CADENCE_PUBLIC_API_URL`.
+
 ## Updating
 
-- **Following `latest`:** after a release finishes, click **Redeploy** (or enable Dokploy's auto-deploy webhook) to pull the new image.
-- **Pinned version:** change `CADENCE_VERSION` and redeploy.
+- **Website:** push to `main`. Dokploy rebuilds `web` (Auto Deploy), or click **Redeploy**.
+- **API following `latest`:** after a release finishes, click **Redeploy** to pull the new image.
+- **API pinned:** change `CADENCE_VERSION` and redeploy.
 
-The container runs as a non-root user, keeps cloned repositories in a 2 GB `tmpfs` at `/tmp`, and is capped at 1 GB of memory. Adjust both in `deploy/dokploy/docker-compose.yml` if you analyze very large repositories.
+Changing `CADENCE_PUBLIC_API_URL` requires a redeploy, because it's compiled into the site.
+
+## Resources
+
+| Service | Memory limit | Notes |
+|---------|--------------|-------|
+| `web` | 256 MB | Static assets are served with long-lived cache headers |
+| `api` | 1 GB | Clones repositories into a 2 GB `tmpfs` at `/tmp` |
+
+Both containers run as non-root users and have health checks. Adjust the limits in the compose file if you analyze very large repositories.
 
 ## Troubleshooting
 
 | Symptom | Cause |
 |---------|-------|
-| Container exits immediately with `webhook secret is required` | `CADENCE_WEBHOOK_SECRET` isn't set in the Environment tab |
-| Playground shows "API Unavailable" | Origin missing from `CADENCE_WEBHOOK_ALLOWED_ORIGINS`, or the domain isn't routed to port 8000 |
+| `api` exits with `webhook secret is required` | `CADENCE_WEBHOOK_SECRET` isn't set |
+| Playground shows "API Unavailable" | Site origin missing from `CADENCE_WEBHOOK_ALLOWED_ORIGINS`, or `CADENCE_PUBLIC_API_URL` is wrong (redeploy after fixing it) |
 | Streams stall, then fail | A proxy is buffering SSE; disable buffering for `api.noslop.tech` |
-| `manifest unknown` when pulling | No release has been tagged yet, or the GHCR package is private (make it public, or add registry credentials in Dokploy) |
+| `manifest unknown` pulling `cadence-api` | No release tagged yet, or the GHCR package is private (make it public or add registry credentials in Dokploy) |
+| Old site still showing | Cloudflare Worker custom domains still attached to `noslop.tech` |
+
+## Running the same setup locally
+
+```bash
+CADENCE_WEBHOOK_SECRET=dev CADENCE_PUBLIC_API_URL=http://localhost:8000 \
+  docker compose -f deploy/dokploy/docker-compose.yml up --build
+```
+
+Services only `expose` their ports to Dokploy's network, so to reach them from your machine, add `ports:` mappings or use the root `docker-compose.yml` (API only).

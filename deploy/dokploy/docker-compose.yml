@@ -1,18 +1,34 @@
-# Cadence API on Dokploy (api.noslop.tech).
+# Cadence on Dokploy: website (noslop.tech) + API (api.noslop.tech).
 #
 # Dokploy: Create Service -> Compose -> Provider: GitHub (TryCadence/Cadence),
-# Compose Path: ./deploy/dokploy/docker-compose.yml
-# Then set the environment variables below in the Environment tab and add the
-# domain api.noslop.tech -> service "cadence-api", port 8000 in the Domains tab.
+# branch main, Compose Path: ./deploy/dokploy/docker-compose.yml
+# Domains tab:
+#   noslop.tech, www.noslop.tech -> service "web", port 3000
+#   api.noslop.tech              -> service "api", port 8000
 #
-# Runs the image published by .github/workflows/release.yml on each v* tag.
-# Pin CADENCE_VERSION (e.g. 0.4.0) for reproducible deploys; "latest" follows releases.
+# web is built from source on every deploy (enable Auto Deploy to redeploy on push).
+# api runs the image published by .github/workflows/release.yml on each v* tag;
+# pin CADENCE_VERSION (e.g. 0.4.0) for reproducible deploys.
 
 services:
-  cadence-api:
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_CADENCE_API_URL: ${CADENCE_PUBLIC_API_URL:-https://api.noslop.tech}
+        CADENCE_VERSION: ${CADENCE_VERSION:-}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  api:
     image: ghcr.io/trycadence/cadence-api:${CADENCE_VERSION:-latest}
     restart: unless-stopped
-    # No host port mapping: Dokploy's Traefik routes the domain to this port.
     expose:
       - "8000"
     environment:
@@ -23,12 +39,6 @@ services:
       CADENCE_AI_PROVIDER: ${CADENCE_AI_PROVIDER:-}
       CADENCE_AI_KEY: ${CADENCE_AI_KEY:-}
       CADENCE_AI_MODEL: ${CADENCE_AI_MODEL:-}
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8000/health"]
-      interval: 15s
-      timeout: 5s
-      start_period: 10s
-      retries: 3
     # Repository analysis clones into /tmp; cap it so a huge repo can't fill the host.
     tmpfs:
       - /tmp:size=2g

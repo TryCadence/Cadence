@@ -1,0 +1,14 @@
+# Keep Docker build contexts small and free of local state/secrets.
+.git
+**/node_modules
+**/dist
+**/.turbo
+**/.wrangler
+**/.tanstack
+**/.env
+**/.env.*
+!**/.env.example
+apps/cli/bin
+apps/cli/coverage
+apps/cli/reports
+**/*.exe
