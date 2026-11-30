@@ -6,7 +6,6 @@ export function AnalysisPlaygroundSection() {
 		<section className="relative py-24 px-6">
 			<div className="max-w-4xl mx-auto">
 				<div className="rounded-2xl bg-white/2 border border-white/10 p-12 md:p-16">
-					{/* Header */}
 					<div className="flex flex-col md:flex-row md:items-center gap-6 mb-8">
 						<div className="inline-flex p-3 rounded-xl bg-white/5 border border-white/10">
 							<Terminal className="w-6 h-6 text-white/70" />
@@ -21,7 +20,6 @@ export function AnalysisPlaygroundSection() {
 						</div>
 					</div>
 
-					{/* Features Grid */}
 					<div className="grid sm:grid-cols-2 gap-6 mb-10">
 						<div className="p-4 rounded-lg bg-white/2 border border-white/5">
 							<h3 className="text-white font-medium mb-1">
@@ -54,7 +52,6 @@ export function AnalysisPlaygroundSection() {
 						</div>
 					</div>
 
-					{/* CTA */}
 					<div className="flex flex-col sm:flex-row items-center gap-4">
 						<Button size="lg" asChild>
 							<a href="/analysis" className="group">

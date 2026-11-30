@@ -36,13 +36,11 @@ func (a *TextSlopAnalyzer) AnalyzeContent(content string) (*TextSlopResult, erro
 		WordCount:      wordCount,
 	}
 
-	// Build confidence lookup from registered strategies
 	confidenceLookup := make(map[string]float64)
 	for _, strategy := range a.registry.GetStrategies() {
 		confidenceLookup[strategy.Name()] = strategy.Confidence()
 	}
 
-	// Get all results including passed ones
 	allResults := a.registry.DetectAllWithPassed(content, wordCount)
 
 	for _, dr := range allResults {

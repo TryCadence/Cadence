@@ -59,8 +59,6 @@ export class CadenceClient {
 		this.headers = options.headers ?? {};
 	}
 
-	// ---- Health ----
-
 	health(options?: RequestOptions): Promise<HealthResponse> {
 		return this.request("GET", "/health", undefined, options);
 	}
@@ -74,8 +72,6 @@ export class CadenceClient {
 			return false;
 		}
 	}
-
-	// ---- Queued (polling) analysis ----
 
 	analyzeRepository(
 		body: AnalyzeRepositoryRequest,
@@ -115,8 +111,6 @@ export class CadenceClient {
 		}
 	}
 
-	// ---- Jobs, plugins, cache ----
-
 	getJob(jobId: string, options?: RequestOptions): Promise<JobStatusResponse> {
 		return this.request("GET", `/jobs/${encodeURIComponent(jobId)}`, undefined, options);
 	}
@@ -132,8 +126,6 @@ export class CadenceClient {
 	clearCache(options?: RequestOptions): Promise<StatusResponse> {
 		return this.request("POST", "/api/cache/clear", undefined, options);
 	}
-
-	// ---- Streaming (SSE) analysis ----
 
 	/** Streams a repository analysis. Ends after a `result` or `error` event. */
 	streamRepository(
@@ -222,8 +214,6 @@ export class CadenceClient {
 			);
 		}
 	}
-
-	// ---- Transport ----
 
 	private async request<T>(
 		method: string,

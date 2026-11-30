@@ -43,13 +43,11 @@ func init() {
 }
 
 func runWebhookServer(cmd *cobra.Command, args []string) error {
-	// Load configuration
 	cfg, err := config.Load(configFile)
 	if err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
 	}
 
-	// Override config with CLI flags
 	webhookCfg := cfg.Webhook
 	if webhookFlags.port > 0 {
 		webhookCfg.Port = webhookFlags.port
@@ -70,12 +68,10 @@ func runWebhookServer(cmd *cobra.Command, args []string) error {
 		webhookCfg.WriteTimeout = webhookFlags.writeTimeout
 	}
 
-	// Validate configuration
 	if webhookCfg.Secret == "" {
 		return fmt.Errorf("webhook secret is required (set via --secret flag, CADENCE_WEBHOOK_SECRET, or webhook.secret in config)")
 	}
 
-	// Create server configuration
 	serverCfg := &webhook.ServerConfig{
 		Host:           webhookCfg.Host,
 		Port:           webhookCfg.Port,
@@ -86,13 +82,11 @@ func runWebhookServer(cmd *cobra.Command, args []string) error {
 		AllowedOrigins: webhookCfg.AllowedOrigins,
 	}
 
-	// Create analysis processor
 	processor := &webhook.AnalysisProcessor{
 		DetectorThresholds: &cfg.Thresholds,
 		Logger:             logging.Default().With("component", "processor"),
 	}
 
-	// Create and start server
 	server, err := webhook.NewServer(serverCfg, processor)
 	if err != nil {
 		return fmt.Errorf("failed to create webhook server: %w", err)

@@ -6,7 +6,6 @@ interface VersionInfo {
 	error: string | null;
 }
 
-// Cache the version globally to avoid multiple fetches
 let cachedVersion: string | null = null;
 let fetchPromise: Promise<string> | null = null;
 
@@ -35,7 +34,6 @@ async function fetchLatestVersion(): Promise<string> {
 			return version;
 		})
 		.catch(() => {
-			// Fallback version if fetch fails
 			return __CADENCE_VERSION__;
 		});
 
@@ -70,7 +68,6 @@ export function useVersion(): VersionInfo {
 	return { version, loading, error };
 }
 
-// Get version without the 'v' prefix
 export function useVersionNumber(): string {
 	const { version } = useVersion();
 	return version.replace(/^v/, "");

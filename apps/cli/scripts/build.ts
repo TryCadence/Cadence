@@ -1,13 +1,5 @@
 #!/usr/bin/env bun
-/**
- * Cross-platform build for the Cadence CLI (used by `turbo run build`).
- *
- *   bun scripts/build.ts          build for the current platform -> bin/cadence[.exe]
- *   bun scripts/build.ts --all    build every release target    -> bin/cadence-<os>-<arch>[.exe]
- *
- * Version info comes from git tags and is injected via -ldflags.
- * Set CADENCE_VERSION to override (e.g. in CI or Docker builds without .git).
- */
+// Usage: bun scripts/build.ts [--all]. Set CADENCE_VERSION to override the git tag.
 import { $ } from "bun";
 import { mkdirSync } from "node:fs";
 
@@ -31,7 +23,6 @@ async function git(args: string[], fallback: string): Promise<string> {
 
 const version =
 	process.env.CADENCE_VERSION ||
-	// v0.3.0-5-gabc1234 -> v0.3.0
 	(await git(["describe", "--tags", "--abbrev=0"], "v0.0.0-dev"));
 const commit = process.env.CADENCE_COMMIT || (await git(["rev-parse", "--short=8", "HEAD"], "unknown"));
 const buildTime = new Date().toISOString().replace(/\.\d+Z$/, "Z");

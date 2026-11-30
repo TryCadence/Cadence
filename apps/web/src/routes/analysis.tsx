@@ -24,7 +24,6 @@ function AnalysisPage() {
 
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white">
-			{/* Header */}
 			<header className="sticky top-0 z-50 w-full">
 				<div className="absolute inset-0 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5" />
 				<div className="relative max-w-5xl mx-auto px-4 md:px-6">
@@ -68,7 +67,6 @@ function AnalysisPage() {
 				</div>
 			</header>
 
-			{/* Hero */}
 			<div className="relative border-b border-white/5">
 				<div className="max-w-5xl mx-auto px-4 md:px-6 py-12 md:py-16">
 					<Link
@@ -87,7 +85,6 @@ function AnalysisPage() {
 						and websites.
 					</p>
 
-					{/* Disclaimer Banner */}
 					<div className="mt-8 inline-flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-sm max-w-3xl">
 						<AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
 						<div className="text-amber-200">
@@ -101,14 +98,12 @@ function AnalysisPage() {
 				</div>
 			</div>
 
-			{/* Analysis Component */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<AnalysisPlayground />
 				</div>
 			</section>
 
-			{/* FAQs */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<div className="flex items-center gap-3 mb-8">

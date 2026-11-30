@@ -20,8 +20,6 @@
  *   hidden:      Set to true to exclude from navigation (still routable)
  */
 
-// --- Types ---
-
 export interface NavLink {
 	href: string;
 	label: string;
@@ -47,8 +45,6 @@ interface DocMeta {
 	isIndex: boolean;
 }
 
-// --- Markdown Parsing ---
-
 /**
  * Parse markdown content, extracting frontmatter and returning the rendered
  * markdown body along with title and description metadata.
@@ -66,22 +62,17 @@ interface DocMeta {
 export function parseMarkdown(content: string) {
 	const normalized = content.replace(/\r\n/g, "\n");
 
-	// Simple frontmatter extraction: look for --- at start and somewhere else
 	let markdown = "";
 	let title = "";
 	let description = "";
 
-	// Check if file starts with frontmatter
 	if (normalized.startsWith("---")) {
-		// Find the closing --- (must be on its own line)
 		const closingIndex = normalized.indexOf("\n---\n", 4); // Start search after opening ---\n
 
 		if (closingIndex !== -1) {
-			// Found closing ---, extract frontmatter
 			const frontmatterBlock = normalized.substring(4, closingIndex); // Skip "---\n"
 			markdown = normalized.substring(closingIndex + 5).trim(); // Skip "\n---\n"
 
-			// Parse frontmatter lines
 			for (const line of frontmatterBlock.split("\n")) {
 				const match = line.match(/^title:\s*(.+)$/);
 				if (match) {
@@ -93,17 +84,14 @@ export function parseMarkdown(content: string) {
 				}
 			}
 		} else {
-			// No closing ---, treat entire file as markdown
 			markdown = normalized;
 			title = extractHeading(markdown) || "Documentation";
 		}
 	} else {
-		// No frontmatter
 		markdown = normalized;
 		title = extractHeading(markdown) || "Documentation";
 	}
 
-	// Fallback title/description extraction if not in frontmatter
 	if (!title) {
 		title = extractHeading(markdown) || "Documentation";
 	}
@@ -111,7 +99,6 @@ export function parseMarkdown(content: string) {
 		description = extractDescription(markdown) || "";
 	}
 
-	// Remove duplicate H1 if markdown starts with it and it matches the title
 	const firstHeading = extractHeading(markdown);
 	if (firstHeading && firstHeading.toLowerCase() === title.toLowerCase()) {
 		markdown = markdown.replace(/^#+\s+.+\n+/, "");
@@ -127,8 +114,6 @@ function extractHeading(content: string): string | null {
 function extractDescription(content: string): string | null {
 	return content.match(/^#\s+.+\n\n(.+?)(?:\n\n|$)/m)?.[1]?.trim() || null;
 }
-
-// --- Frontmatter Field Extraction ---
 
 function extractFrontmatter(
 	content: string,
@@ -152,8 +137,6 @@ function extractFrontmatter(
 	return result;
 }
 
-// --- Auto-Discovery via Vite Glob ---
-
 // Resolved at build time — all matching markdown files are bundled into the output.
 // This is compatible with Cloudflare Workers since no runtime filesystem access is needed.
 const modules = import.meta.glob<string>("../../docs/**/*.md", {
@@ -162,7 +145,6 @@ const modules = import.meta.glob<string>("../../docs/**/*.md", {
 	import: "default",
 });
 
-// Path prefix to strip (matches glob base path)
 const PATH_PREFIX = /^.*?\/docs\//;
 
 function pathToMeta(path: string, content: string): DocMeta | null {
@@ -191,8 +173,6 @@ function pathToMeta(path: string, content: string): DocMeta | null {
 		isIndex,
 	};
 }
-
-// --- Build Content Map & Metadata ---
 
 function buildDocs() {
 	const contentMap: Record<string, string> = {};
@@ -225,14 +205,11 @@ function buildDocs() {
 		disclaimer: "reference/disclaimer",
 		contributing: "community/contributing",
 		security: "community/security",
-		// Deleted pages → redirect to current content
 		"reference/advanced-configuration": "getting-started/configuration",
 		"advanced-configuration": "getting-started/configuration",
-		// AI docs moved into integrations
 		ai: "integrations/ai-providers",
 		"ai/configuration": "integrations/ai-providers/configuration",
 		"ai/examples": "integrations/ai-providers/examples",
-		// Legacy flat operations routes → new reference/operations structure
 		operations: "reference/operations",
 		"operations/binary": "reference/operations/deployment-methods/binary",
 		"operations/docker": "reference/operations/deployment-methods/docker",
@@ -255,8 +232,6 @@ function buildDocs() {
 
 	return { contentMap, metas };
 }
-
-// --- Build Navigation Sections ---
 
 // Default ordering for top-level sections. New sections not listed here
 // sort alphabetically after the configured ones.
@@ -287,12 +262,10 @@ type DirEntry = {
  * Each directory with pages becomes a NavSection; subdirectories become nested subsections.
  */
 function buildNavSections(metas: DocMeta[]): NavSection[] {
-	// Group all non-hidden metas by their directory path
 	const dirMap = new Map<string, DirEntry>();
 
 	for (const meta of metas) {
 		if (meta.hidden) continue;
-		// Skip root-level pages (like docs/index.md)
 		if (meta.dirPath === "") continue;
 
 		let entry = dirMap.get(meta.dirPath);
@@ -306,7 +279,6 @@ function buildNavSections(metas: DocMeta[]): NavSection[] {
 		entry.pages.push(meta);
 	}
 
-	// Find top-level directories (no "/" in the dirPath)
 	const topLevelDirs = [...dirMap.keys()]
 		.filter((d) => !d.includes("/"))
 		.sort();
@@ -315,7 +287,6 @@ function buildNavSections(metas: DocMeta[]): NavSection[] {
 		.map((d) => buildDirSection(d, dirMap))
 		.filter(Boolean) as NavSection[];
 
-	// Sort top-level sections by configured order, then alphabetically
 	sections.sort((a, b) => {
 		const orderA = SECTION_ORDER[a.slug] ?? 100;
 		const orderB = SECTION_ORDER[b.slug] ?? 100;
@@ -336,7 +307,6 @@ function buildDirSection(
 	const entry = dirMap.get(dirPath);
 	if (!entry) return null;
 
-	// Find direct child directories (one level deeper)
 	const prefix = `${dirPath}/`;
 	const childDirs = [...dirMap.keys()].filter((d) => {
 		if (!d.startsWith(prefix)) return false;
@@ -344,19 +314,16 @@ function buildDirSection(
 		return !rest.includes("/");
 	});
 
-	// Build subsections recursively
 	const subsections = childDirs
 		.map((d) => buildDirSection(d, dirMap))
 		.filter(Boolean) as NavSection[];
 
-	// Sort pages: index first, then by order, then alphabetically
 	const pages = [...entry.pages].sort((a, b) => {
 		if (a.isIndex !== b.isIndex) return a.isIndex ? -1 : 1;
 		if (a.order !== b.order) return a.order - b.order;
 		return a.navLabel.localeCompare(b.navLabel);
 	});
 
-	// Sort subsections by order, then alphabetically
 	subsections.sort((a, b) => {
 		if (a.order !== b.order) return a.order - b.order;
 		return a.title.localeCompare(b.title);
@@ -381,8 +348,6 @@ function buildDirSection(
 	};
 }
 
-// --- Breadcrumb Trail ---
-
 /**
  * Find the chain of NavSections from root to the section containing the given slug.
  * Returns an array from outermost to innermost section.
@@ -400,7 +365,6 @@ export function findBreadcrumbTrail(
 
 function findInSection(section: NavSection, slug: string): NavSection[] | null {
 	if (slug === section.slug || slug.startsWith(`${section.slug}/`)) {
-		// Check subsections first for a deeper match
 		for (const sub of section.subsections) {
 			const trail = findInSection(sub, slug);
 			if (trail) return [section, ...trail];
@@ -410,12 +374,8 @@ function findInSection(section: NavSection, slug: string): NavSection[] | null {
 	return null;
 }
 
-// --- Initialize & Export ---
-
 const { contentMap, metas } = buildDocs();
 
-/** Map of slug → raw markdown content (including frontmatter). Used by route loaders. */
 export const docsMap: Record<string, string> = contentMap;
 
-/** Auto-generated navigation sections derived from docs directory structure. */
 export const navSections: NavSection[] = buildNavSections(metas);

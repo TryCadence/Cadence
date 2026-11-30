@@ -9,7 +9,6 @@ export function LogoIcon({ size = 24 }: { size?: number }) {
 			aria-label="Cadence logo"
 		>
 			<title>Cadence logo</title>
-			{/* Waveform bars */}
 			<g fill="currentColor">
 				<rect x="4" y="14" width="3" height="4" rx="1.5" opacity="0.4" />
 				<rect x="9" y="11" width="3" height="10" rx="1.5" opacity="0.6" />
@@ -18,7 +17,6 @@ export function LogoIcon({ size = 24 }: { size?: number }) {
 				<rect x="24" y="9" width="3" height="14" rx="1.5" opacity="0.7" />
 			</g>
 
-			{/* Detection indicator */}
 			<circle cx="20.5" cy="2" r="2" fill="#22c55e" />
 		</svg>
 	);

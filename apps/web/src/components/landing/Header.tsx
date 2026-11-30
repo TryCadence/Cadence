@@ -15,14 +15,12 @@ export function Header() {
 
 			<div className="relative max-w-6xl mx-auto px-6">
 				<div className="flex items-center justify-between h-14">
-					{/* Logo */}
 					<a href="/" className="flex items-center gap-2 group">
 						<LogoIcon size={20} />
 						<span className="font-semibold text-white">Cadence</span>
 						<span className="text-xs text-white/30">{version}</span>
 					</a>
 
-					{/* Desktop Nav */}
 					<nav className="hidden md:flex items-center gap-6">
 						<a
 							href="/features"
@@ -62,7 +60,6 @@ export function Header() {
 						</a>
 					</nav>
 
-					{/* Actions */}
 					<div className="flex items-center gap-3">
 						<Button
 							variant="ghost"
@@ -110,7 +107,6 @@ export function Header() {
 				</div>
 			</div>
 
-			{/* Mobile menu */}
 			{mobileMenuOpen && (
 				<div className="md:hidden absolute top-full left-0 right-0 bg-[#09090b]/95 backdrop-blur-md border-b border-white/5">
 					<nav className="flex flex-col p-4 gap-1">

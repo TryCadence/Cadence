@@ -1,8 +1,8 @@
 {
 	"extends": "@cadence/tsconfig/react.json",
 	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "dist", "server.ts"],
 	"compilerOptions": {
-		"baseUrl": ".",
 		"paths": {
 			"@/*": ["./src/*"]
 		}

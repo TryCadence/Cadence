@@ -78,7 +78,6 @@ func (r *JSONReporter) FormatAnalysis(report *analysis.AnalysisReport) (string, 
 		}
 	}
 
-	// Build phase timings
 	phases := make([]jsonPhaseTiming, len(report.Timing.Phases))
 	for i, p := range report.Timing.Phases {
 		phases[i] = jsonPhaseTiming{

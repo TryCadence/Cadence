@@ -118,7 +118,6 @@ func (c *InMemoryCache) Set(key string, report *AnalysisReport, ttl time.Duratio
 		ExpiresAt: now.Add(ttl),
 	}
 
-	// Enforce max size — evict oldest entry if necessary
 	if c.maxSize > 0 && len(c.entries) > c.maxSize {
 		c.evictOldestLocked()
 	}

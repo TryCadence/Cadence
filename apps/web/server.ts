@@ -57,7 +57,9 @@ const server = Bun.serve({
 	},
 });
 
-console.log(`cadence-web listening on http://${server.hostname}:${server.port}`);
+console.log(
+	`cadence-web listening on http://${server.hostname}:${server.port}`,
+);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
 	process.on(signal, () => {

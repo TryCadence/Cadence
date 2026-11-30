@@ -44,7 +44,6 @@ func (s *CodeAnalysis) FormatInput(input interface{}) (string, error) {
 		}
 		return fmt.Sprintf(prompts.UserPromptTemplate, hash, code), nil
 	case string:
-		// Convenience: pass raw code directly
 		return fmt.Sprintf(prompts.UserPromptTemplate, "unknown", input.(string)), nil
 	default:
 		return "", fmt.Errorf("code_analysis: expected CodeAnalysisInput or string, got %T", input)

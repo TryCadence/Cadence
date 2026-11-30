@@ -1,0 +1,7 @@
+{
+	"extends": "@cadence/tsconfig/base.json",
+	"include": ["server.ts"],
+	"compilerOptions": {
+		"types": ["bun"]
+	}
+}

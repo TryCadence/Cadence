@@ -165,7 +165,6 @@ func (sc *StrategyConfig) IsEnabled(name string) bool {
 func Load(configFile string) (*Config, error) {
 	v := viper.New()
 
-	// Set defaults
 	v.SetDefault("thresholds.suspicious_additions", 500)
 	v.SetDefault("thresholds.suspicious_deletions", 1000)
 	v.SetDefault("thresholds.max_additions_per_min", 100)
@@ -204,7 +203,6 @@ func Load(configFile string) (*Config, error) {
 
 	config.ExcludeFiles = v.GetStringSlice("exclude_files")
 
-	// Load webhook configuration
 	config.Webhook.Enabled = v.GetBool("webhook.enabled")
 	config.Webhook.Host = v.GetString("webhook.host")
 	if config.Webhook.Host == "" {
@@ -232,14 +230,12 @@ func Load(configFile string) (*Config, error) {
 		config.Webhook.AllowedOrigins = "*"
 	}
 
-	// Load AI configuration
 	config.AI.Enabled = v.GetBool("ai.enabled")
 	config.AI.Provider = v.GetString("ai.provider")
 	config.AI.APIKey = v.GetString("ai.api_key")
 	config.AI.Model = v.GetString("ai.model")
 	// Model defaults are handled by the provider — leave empty to use provider default
 
-	// Load strategy configuration
 	config.Strategies.DisabledStrategies = make(map[string]bool)
 	strategyNames := []string{
 		"commit_message_analysis",

@@ -41,8 +41,6 @@ interface MarkdownRendererProps {
 	content: string;
 }
 
-// ── Language icons for code blocks ────────────────────────────────────────────
-
 const LANG_ICONS: Record<string, React.ReactNode> = {
 	bash: <VscTerminalBash className="w-3.5 h-3.5" />,
 	sh: <VscTerminalBash className="w-3.5 h-3.5" />,
@@ -116,8 +114,6 @@ const LANG_LABELS: Record<string, string> = {
 	apache: "Apache",
 };
 
-// ── Copy button ──────────────────────────────────────────────────────────────
-
 function CopyButton({ text }: { text: string }) {
 	const [copied, setCopied] = useState(false);
 
@@ -147,8 +143,6 @@ function CopyButton({ text }: { text: string }) {
 	);
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
-
 function extractText(children: React.ReactNode): string {
 	if (typeof children === "string") return children;
 	if (Array.isArray(children)) return children.map(extractText).join("");
@@ -166,8 +160,6 @@ function slugify(text: string): string {
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/(^-|-$)/g, "");
 }
-
-// ── Callout / Admonition ─────────────────────────────────────────────────────
 
 type CalloutType =
 	| "note"
@@ -254,8 +246,6 @@ function Callout({
 	);
 }
 
-// ── Heading component factory ────────────────────────────────────────────────
-
 function Heading({
 	level,
 	children,
@@ -286,8 +276,6 @@ function Heading({
 		</Tag>
 	);
 }
-
-// ── Markdown component overrides ─────────────────────────────────────────────
 
 const markdownComponents: any = {
 	h1: ({ children }: any) => <Heading level={1}>{children}</Heading>,
@@ -321,7 +309,6 @@ const markdownComponents: any = {
 	},
 
 	ul: ({ children, className }: any) => {
-		// Detect GFM task list (contains-task-list)
 		const isTasks = className?.includes("contains-task-list");
 		return (
 			<ul
@@ -339,7 +326,6 @@ const markdownComponents: any = {
 	),
 
 	li: ({ children, ordered, checked }: any) => {
-		// GFM task list item
 		if (checked !== undefined && checked !== null) {
 			return (
 				<li className="text-[0.9375rem] text-white/70 flex items-start gap-3">
@@ -390,7 +376,6 @@ const markdownComponents: any = {
 			);
 		}
 
-		// Inline code
 		return (
 			<code className="bg-white/8 text-emerald-300 px-1.5 py-0.5 rounded-md text-[0.85em] font-mono border border-white/10 wrap-break-word">
 				{children}
@@ -411,7 +396,6 @@ const markdownComponents: any = {
 
 		return (
 			<div className="group relative mb-6 -mx-4 sm:mx-0">
-				{/* Language header bar */}
 				<div className="flex items-center justify-between bg-[#161b22] border border-b-0 border-white/10 px-4 py-2 sm:rounded-t-lg">
 					<div className="flex items-center gap-2 text-xs text-white/40 font-mono">
 						<span className="text-white/30">{langIcon}</span>
@@ -521,14 +505,12 @@ const markdownComponents: any = {
 		</figure>
 	),
 
-	// Keyboard shortcut support (via raw html: <kbd>)
 	kbd: ({ children }: any) => (
 		<kbd className="inline-flex items-center px-2 py-0.5 text-xs font-mono font-medium text-white/80 bg-white/10 border border-white/20 rounded-md shadow-[0_1px_0_1px_rgba(255,255,255,0.05)] min-w-6 justify-center">
 			{children}
 		</kbd>
 	),
 
-	// Details / summary support
 	details: ({ children }: any) => (
 		<details className="my-4 border border-white/10 rounded-lg bg-white/3 group/details open:bg-white/5 transition-colors">
 			{children}
@@ -541,7 +523,6 @@ const markdownComponents: any = {
 		</summary>
 	),
 
-	// Definition list support (via raw html)
 	dl: ({ children }: any) => <dl className="my-5 space-y-4">{children}</dl>,
 	dt: ({ children }: any) => (
 		<dt className="text-sm font-semibold text-white flex items-center gap-2">
@@ -553,14 +534,12 @@ const markdownComponents: any = {
 		<dd className="text-sm text-white/60 ml-5 leading-relaxed">{children}</dd>
 	),
 
-	// Highlight / mark support (<mark> via raw html)
 	mark: ({ children }: any) => (
 		<mark className="bg-amber-400/20 text-amber-200 px-1 py-0.5 rounded-sm border-b border-amber-400/40">
 			{children}
 		</mark>
 	),
 
-	// Subscript and superscript
 	sub: ({ children }: any) => (
 		<sub className="text-[0.75em] text-white/60 align-sub">{children}</sub>
 	),
@@ -568,7 +547,6 @@ const markdownComponents: any = {
 		<sup className="text-[0.75em] text-white/60 align-super">{children}</sup>
 	),
 
-	// Abbreviation with dotted underline
 	abbr: ({ title, children }: any) => (
 		<abbr
 			title={title}
@@ -578,35 +556,30 @@ const markdownComponents: any = {
 		</abbr>
 	),
 
-	// Inserted text (underline)
 	ins: ({ children }: any) => (
 		<ins className="text-emerald-300/80 no-underline border-b border-emerald-400/40">
 			{children}
 		</ins>
 	),
 
-	// Variable / math placeholder
 	var: ({ children }: any) => (
 		<var className="not-italic text-purple-300 font-mono text-[0.9em] font-medium">
 			{children}
 		</var>
 	),
 
-	// Sample output
 	samp: ({ children }: any) => (
 		<samp className="bg-white/5 text-orange-300/80 px-1.5 py-0.5 rounded-md text-[0.85em] font-mono border border-white/10">
 			{children}
 		</samp>
 	),
 
-	// Citation
 	cite: ({ children }: any) => (
 		<cite className="not-italic text-white/50 border-l-2 border-white/15 pl-2">
 			{children}
 		</cite>
 	),
 
-	// Video support (via raw html)
 	video: ({ src, ...props }: any) => (
 		<div className="my-6 rounded-lg overflow-hidden border border-white/10 shadow-lg">
 			<video
@@ -619,14 +592,12 @@ const markdownComponents: any = {
 		</div>
 	),
 
-	// Section support — transparent wrapper with spacing
 	section: ({ children, className, ...props }: any) => (
 		<section className={`my-6 ${className || ""}`} {...props}>
 			{children}
 		</section>
 	),
 
-	// Aside / callout-style sidebar note
 	aside: ({ children }: any) => (
 		<aside className="my-5 p-4 bg-white/3 border border-white/10 rounded-lg text-sm text-white/60 leading-relaxed">
 			{children}

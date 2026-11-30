@@ -34,10 +34,6 @@ import {
 
 type AnalysisType = CadenceAnalysisType | null;
 
-// ---------------------------------------------------------------------------
-// Helper functions
-// ---------------------------------------------------------------------------
-
 function getScoreColor(score: number) {
 	if (score >= 70) return "text-red-400";
 	if (score >= 40) return "text-amber-400";
@@ -114,10 +110,6 @@ function statusColor(status: StreamStatus): string {
 	}
 }
 
-// ---------------------------------------------------------------------------
-// Component
-// ---------------------------------------------------------------------------
-
 export function AnalysisPlayground() {
 	const [analysisType, setAnalysisType] = useState<AnalysisType>(null);
 	const fieldId = useId();
@@ -139,7 +131,6 @@ export function AnalysisPlayground() {
 	const showResults =
 		stream.status !== "idle" || stream.detections.length > 0 || stream.result;
 
-	// Health check on mount
 	useEffect(() => {
 		const controller = new AbortController();
 		createCadenceClient(apiUrl)
@@ -150,7 +141,6 @@ export function AnalysisPlayground() {
 		return () => controller.abort();
 	}, [apiUrl]);
 
-	// ---- Form handlers ---- //
 	const handleAnalyzeRepository = (e: React.FormEvent) => {
 		e.preventDefault();
 		if (!repoUrl.trim()) return;
@@ -171,10 +161,8 @@ export function AnalysisPlayground() {
 		setBranch("");
 	};
 
-	// ---- Render ---- //
 	return (
 		<div className="space-y-6">
-			{/* API Status Banner */}
 			{apiOnline === false && (
 				<div className="rounded-xl bg-red-500/10 border border-red-500/20 p-6">
 					<div className="flex items-start gap-4">
@@ -200,7 +188,6 @@ export function AnalysisPlayground() {
 				</div>
 			)}
 
-			{/* Type Selection */}
 			{!analysisType && !showResults ? (
 				<div className="grid md:grid-cols-2 gap-6">
 					<button
@@ -240,7 +227,6 @@ export function AnalysisPlayground() {
 				</div>
 			) : null}
 
-			{/* Repository Form */}
 			{analysisType === "repository" && !showResults ? (
 				<div className="rounded-xl bg-white/2 border border-white/5 p-6">
 					<div className="flex items-start gap-4 mb-6">
@@ -319,7 +305,6 @@ export function AnalysisPlayground() {
 				</div>
 			) : null}
 
-			{/* Website Form */}
 			{analysisType === "website" && !showResults ? (
 				<div className="rounded-xl bg-white/2 border border-white/5 p-6">
 					<div className="flex items-start gap-4 mb-6">
@@ -377,12 +362,8 @@ export function AnalysisPlayground() {
 				</div>
 			) : null}
 
-			{/* ============================================================= */}
-			{/* Live Streaming Results                                        */}
-			{/* ============================================================= */}
 			{showResults ? (
 				<div className="space-y-6">
-					{/* ---- Status bar ---- */}
 					<div className="flex items-center justify-between gap-4 px-4 py-3 rounded-lg bg-white/2 border border-white/5">
 						<div className="flex items-center gap-4">
 							<div className="flex items-center gap-2">
@@ -421,7 +402,6 @@ export function AnalysisPlayground() {
 						</div>
 					</div>
 
-					{/* ---- Progress bar ---- */}
 					{isActive && stream.progress && (
 						<StreamingProgressBar
 							phase={stream.progress.phase}
@@ -431,7 +411,6 @@ export function AnalysisPlayground() {
 						/>
 					)}
 
-					{/* ---- Error ---- */}
 					{stream.error &&
 						(() => {
 							const parsedError = parseAnalysisError(stream.error);
@@ -490,7 +469,6 @@ export function AnalysisPlayground() {
 							);
 						})()}
 
-					{/* ---- Live detection feed ---- */}
 					{stream.detections.length > 0 && (
 						<LiveDetectionFeed
 							detections={stream.detections}
@@ -498,7 +476,6 @@ export function AnalysisPlayground() {
 						/>
 					)}
 
-					{/* ---- Final result card (repo) ---- */}
 					{stream.status === "complete" &&
 						stream.analysisType === "repository" &&
 						stream.result?.total_commits !== undefined && (
@@ -508,7 +485,6 @@ export function AnalysisPlayground() {
 							/>
 						)}
 
-					{/* ---- Final result card (website) ---- */}
 					{stream.status === "complete" &&
 						stream.analysisType === "website" &&
 						stream.result?.word_count !== undefined && (
@@ -518,7 +494,6 @@ export function AnalysisPlayground() {
 							/>
 						)}
 
-					{/* ---- Raw JSON ---- */}
 					{stream.result && stream.status === "complete" && (
 						<details className="rounded-lg bg-white/2 border border-white/5">
 							<summary className="px-4 py-3 text-sm font-medium text-white/50 cursor-pointer hover:text-white/70 transition-colors">
@@ -534,12 +509,6 @@ export function AnalysisPlayground() {
 		</div>
 	);
 }
-
-// ===========================================================================
-// Sub-components
-// ===========================================================================
-
-// ---- Streaming Progress Bar ---- //
 
 function StreamingProgressBar({
 	phase,
@@ -575,7 +544,6 @@ function StreamingProgressBar({
 				</div>
 			</div>
 
-			{/* Progress track */}
 			<div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
 				<motion.div
 					className="h-full rounded-full bg-linear-to-r from-sky-500 to-indigo-500"
@@ -589,8 +557,6 @@ function StreamingProgressBar({
 		</div>
 	);
 }
-
-// ---- Live Detection Feed ---- //
 
 function LiveDetectionFeed({
 	detections,
@@ -632,7 +598,6 @@ function LiveDetectionFeed({
 							transition={{ duration: 0.25, delay: isStreaming ? 0.05 : 0 }}
 							className="px-5 py-3 flex items-start gap-3"
 						>
-							{/* Indicator dot */}
 							<div className="mt-1.5 shrink-0">
 								{det.detected ? (
 									<span className="block w-2 h-2 rounded-full bg-red-400" />
@@ -684,8 +649,6 @@ function LiveDetectionFeed({
 	);
 }
 
-// ---- Repository Report Card ---- //
-
 function RepositoryReportCard({
 	result,
 	targetUrl,
@@ -700,7 +663,6 @@ function RepositoryReportCard({
 			transition={{ duration: 0.4 }}
 			className="rounded-xl bg-white/2 border border-white/5 overflow-hidden"
 		>
-			{/* Header */}
 			<div className="px-5 py-4 border-b border-white/5">
 				<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 					<div className="min-w-0">
@@ -724,9 +686,7 @@ function RepositoryReportCard({
 				</div>
 			</div>
 
-			{/* Content */}
 			<div className="p-5">
-				{/* Assessment */}
 				<p className="text-sm text-white/60 leading-relaxed mb-6">
 					{(result.overall_suspicion || 0) >= 70
 						? "This repository shows significant signs of AI-generated commits with multiple suspicious patterns detected across the commit history."
@@ -735,7 +695,6 @@ function RepositoryReportCard({
 							: "This repository appears to have natural, human-generated commits with minimal or no suspicious patterns detected."}
 				</p>
 
-				{/* Metrics Grid */}
 				<div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
 					<MetricCard
 						icon={<GitBranch className="w-3.5 h-3.5" />}
@@ -759,7 +718,6 @@ function RepositoryReportCard({
 					/>
 				</div>
 
-				{/* Cross-source metrics (if present) */}
 				{(result.items_analyzed || result.strategies_used) && (
 					<div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
 						{result.items_analyzed != null && (
@@ -786,7 +744,6 @@ function RepositoryReportCard({
 					</div>
 				)}
 
-				{/* Detected Patterns */}
 				{result.suspicions && result.suspicions.length > 0 && (
 					<div>
 						<p className="text-xs text-white/30 uppercase tracking-wider font-medium mb-3">
@@ -832,7 +789,6 @@ function RepositoryReportCard({
 				)}
 			</div>
 
-			{/* Footer */}
 			{result.analyzed_at && (
 				<div className="px-5 py-3 border-t border-white/5 bg-white/1">
 					<p className="text-xs text-white/30">
@@ -843,8 +799,6 @@ function RepositoryReportCard({
 		</motion.div>
 	);
 }
-
-// ---- Website Report Card ---- //
 
 function WebsiteReportCard({
 	result,
@@ -860,7 +814,6 @@ function WebsiteReportCard({
 			transition={{ duration: 0.4 }}
 			className="rounded-xl bg-white/2 border border-white/5 overflow-hidden"
 		>
-			{/* Header */}
 			<div className="px-5 py-4 border-b border-white/5">
 				<div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
 					<div className="min-w-0">
@@ -884,9 +837,7 @@ function WebsiteReportCard({
 				</div>
 			</div>
 
-			{/* Content */}
 			<div className="p-5">
-				{/* Assessment */}
 				<p className="text-sm text-white/60 leading-relaxed mb-6">
 					{result.assessment ||
 						((result.confidence_score || 0) >= 70
@@ -896,7 +847,6 @@ function WebsiteReportCard({
 								: "This content appears to be naturally written with minimal AI-generated patterns detected.")}
 				</p>
 
-				{/* Metrics Grid */}
 				<div className="grid grid-cols-3 gap-3 mb-6">
 					<MetricCard
 						icon={<FileText className="w-3.5 h-3.5" />}
@@ -926,7 +876,6 @@ function WebsiteReportCard({
 					/>
 				</div>
 
-				{/* Cross-source metrics */}
 				{(result.items_analyzed || result.strategies_used) && (
 					<div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
 						{result.items_analyzed != null && (
@@ -953,7 +902,6 @@ function WebsiteReportCard({
 					</div>
 				)}
 
-				{/* Detected Patterns */}
 				{result.web_patterns && result.web_patterns.length > 0 && (
 					<div className="mb-6">
 						<p className="text-xs text-white/30 uppercase tracking-wider font-medium mb-3">
@@ -988,7 +936,6 @@ function WebsiteReportCard({
 					</div>
 				)}
 
-				{/* Passed Patterns */}
 				{result.passed_patterns &&
 					result.passed_patterns.filter((p) => p.type?.trim()).length > 0 && (
 						<div>
@@ -1014,7 +961,6 @@ function WebsiteReportCard({
 						</div>
 					)}
 
-				{/* No patterns at all */}
 				{(!result.web_patterns || result.web_patterns.length === 0) &&
 					(!result.passed_patterns || result.passed_patterns.length === 0) && (
 						<div className="text-center py-4">
@@ -1037,7 +983,6 @@ function WebsiteReportCard({
 					)}
 			</div>
 
-			{/* Footer */}
 			{result.analyzed_at && (
 				<div className="px-5 py-3 border-t border-white/5 bg-white/1">
 					<p className="text-xs text-white/30">
@@ -1048,8 +993,6 @@ function WebsiteReportCard({
 		</motion.div>
 	);
 }
-
-// ---- Shared metric card ---- //
 
 function MetricCard({
 	icon,

@@ -1,4 +1,3 @@
-# Keep Docker build contexts small and free of local state/secrets.
 .git
 **/node_modules
 **/dist

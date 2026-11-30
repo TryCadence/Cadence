@@ -1,6 +1,3 @@
-# GoReleaser config for the Cadence CLI.
-# Runs from .github/workflows/release.yml when a v* tag is pushed.
-# Local dry run: goreleaser release --snapshot --clean
 version: 2
 
 project_name: cadence
@@ -28,8 +25,7 @@ builds:
       - -X github.com/TryCadence/Cadence/internal/version.GitCommit={{ .ShortCommit }}
       - -X github.com/TryCadence/Cadence/internal/version.BuildTime={{ .Date }}
 
-# Raw binaries named cadence-<os>-<arch>[.exe]; the website downloads page and
-# install docs depend on this naming.
+# The downloads page and install docs depend on this naming
 archives:
   - id: cadence
     formats: [binary]

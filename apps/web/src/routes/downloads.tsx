@@ -76,7 +76,6 @@ function DownloadsPage() {
 				}
 
 				const data: Release[] = await response.json();
-				// Filter out pre-releases for production, but include them in the list
 				setReleases(data.filter((r) => !r.prerelease).slice(0, 20));
 				setError(null);
 			} catch (err) {
@@ -97,7 +96,6 @@ function DownloadsPage() {
 		<LandingLayout>
 			<div className="min-h-screen bg-gradient-to-b from-[#09090b] to-[#0f0f13] pt-24 pb-20">
 				<div className="max-w-6xl mx-auto px-6">
-					{/* Header */}
 					<div className="text-center mb-16">
 						<h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
 							Downloads
@@ -107,7 +105,6 @@ function DownloadsPage() {
 						</p>
 					</div>
 
-					{/* Error State */}
 					{error && (
 						<div className="mb-12 p-6 rounded-xl bg-red-500/10 border border-red-500/20">
 							<div className="flex items-start gap-3">
@@ -134,7 +131,6 @@ function DownloadsPage() {
 						</div>
 					)}
 
-					{/* Loading State */}
 					{loading && (
 						<div className="flex items-center justify-center py-20">
 							<div className="text-center">
@@ -144,7 +140,6 @@ function DownloadsPage() {
 						</div>
 					)}
 
-					{/* Latest Release */}
 					{latest && !loading && (
 						<div className="mb-16">
 							<div className="inline-block px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 mb-6">
@@ -176,7 +171,6 @@ function DownloadsPage() {
 								</div>
 
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									{/* Platform Cards */}
 									<PlatformGroup
 										assets={latest.assets}
 										platform="linux"
@@ -241,7 +235,6 @@ function DownloadsPage() {
 						</div>
 					)}
 
-					{/* Previous Releases */}
 					{previous.length > 0 && !loading && (
 						<div>
 							<h2 className="text-2xl font-bold text-white mb-6">
@@ -286,14 +279,12 @@ function DownloadsPage() {
 						</div>
 					)}
 
-					{/* Installation Methods */}
 					<div className="mt-20 pt-20 border-t border-white/10">
 						<h2 className="text-2xl font-bold text-white mb-8">
 							Installation Methods
 						</h2>
 
 						<div className="grid md:grid-cols-3 gap-6">
-							{/* Direct Binary */}
 							<div className="rounded-lg border border-white/10 bg-white/3 p-6">
 								<div className="w-12 h-12 rounded-lg bg-white/10 flex items-center justify-center mb-4">
 									<VscTerminal className="w-6 h-6 text-white/60" />
@@ -311,7 +302,6 @@ function DownloadsPage() {
 								</code>
 							</div>
 
-							{/* Docker */}
 							<div className="rounded-lg border border-white/10 bg-white/3 p-6">
 								<div className="w-12 h-12 rounded-lg bg-blue-500/20 flex items-center justify-center mb-4">
 									<SiDocker className="w-6 h-6 text-blue-400" />
@@ -327,7 +317,6 @@ function DownloadsPage() {
 								</code>
 							</div>
 
-							{/* From Source */}
 							<div className="rounded-lg border border-white/10 bg-white/3 p-6">
 								<div className="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center mb-4">
 									<SiGithub className="w-6 h-6 text-purple-400" />
@@ -345,7 +334,6 @@ function DownloadsPage() {
 						</div>
 					</div>
 
-					{/* CTA Footer */}
 					<div className="mt-20 pt-20 border-t border-white/10 text-center">
 						<h2 className="text-2xl font-bold text-white mb-4">Need Help?</h2>
 						<p className="text-white/60 mb-8">

@@ -158,7 +158,6 @@ function FeaturesPage() {
 
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white">
-			{/* Header */}
 			<header className="sticky top-0 z-50 w-full">
 				<div className="absolute inset-0 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5" />
 				<div className="relative max-w-5xl mx-auto px-4 md:px-6">
@@ -202,7 +201,6 @@ function FeaturesPage() {
 				</div>
 			</header>
 
-			{/* Hero */}
 			<div className="relative border-b border-white/5">
 				<div className="max-w-5xl mx-auto px-4 md:px-6 py-12 md:py-16">
 					<Link
@@ -223,7 +221,6 @@ function FeaturesPage() {
 				</div>
 			</div>
 
-			{/* Core Features */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<h2 className="text-2xl md:text-3xl font-bold mb-8">
@@ -264,7 +261,6 @@ function FeaturesPage() {
 				</div>
 			</section>
 
-			{/* Technical Features */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<h2 className="text-2xl md:text-3xl font-bold mb-8">
@@ -301,10 +297,8 @@ function FeaturesPage() {
 				</div>
 			</section>
 
-			{/* Detection Strategies */}
 			<DetectionStrategiesSection />
 
-			{/* Integrations */}
 			<section className="py-16 px-4 md:px-6 border-b border-white/5">
 				<div className="max-w-5xl mx-auto">
 					<h2 className="text-2xl md:text-3xl font-bold mb-8">
@@ -328,7 +322,6 @@ function FeaturesPage() {
 				</div>
 			</section>
 
-			{/* CTA */}
 			<section className="py-16 px-4 md:px-6">
 				<div className="max-w-3xl mx-auto text-center">
 					<h2 className="text-2xl md:text-3xl font-bold mb-4">

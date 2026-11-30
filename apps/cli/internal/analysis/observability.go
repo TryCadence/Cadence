@@ -242,7 +242,6 @@ func (m *InMemoryMetrics) Snapshot() *MetricsSnapshot {
 		ErrorsByPhase:   make(map[string]int64),
 	}
 
-	// Per-source breakdown
 	var totalDurMs int64
 	for name, sc := range m.sources {
 		analyses := sc.analyses.Load()
@@ -268,7 +267,6 @@ func (m *InMemoryMetrics) Snapshot() *MetricsSnapshot {
 		snap.AvgDurationMs = float64(totalDurMs) / float64(totalAnalyses)
 	}
 
-	// Per-strategy breakdown
 	for name, sc := range m.strategies {
 		execs := sc.executions.Load()
 		durMs := sc.totalDurMs.Load()
@@ -284,7 +282,6 @@ func (m *InMemoryMetrics) Snapshot() *MetricsSnapshot {
 		}
 	}
 
-	// Error breakdown by phase
 	for phase, counter := range m.errors {
 		snap.ErrorsByPhase[phase] = counter.Load()
 	}
@@ -297,7 +294,6 @@ func (m *InMemoryMetrics) PrometheusFormat() string {
 	snap := m.Snapshot()
 	var b strings.Builder
 
-	// Global counters
 	writePromMetric(&b, "cadence_analyses_total", "counter", "Total number of analyses performed",
 		fmt.Sprintf("%d", snap.TotalAnalyses))
 	writePromMetric(&b, "cadence_errors_total", "counter", "Total number of analysis errors",
@@ -311,13 +307,11 @@ func (m *InMemoryMetrics) PrometheusFormat() string {
 	writePromMetric(&b, "cadence_analysis_avg_duration_ms", "gauge", "Average analysis duration in milliseconds",
 		fmt.Sprintf("%.2f", snap.AvgDurationMs))
 
-	// Cache counters
 	writePromMetric(&b, "cadence_cache_hits_total", "counter", "Total cache hits",
 		fmt.Sprintf("%d", snap.CacheHits))
 	writePromMetric(&b, "cadence_cache_misses_total", "counter", "Total cache misses",
 		fmt.Sprintf("%d", snap.CacheMisses))
 
-	// Per-source metrics
 	sourceNames := sortedKeys(snap.BySource)
 	for _, name := range sourceNames {
 		sd := snap.BySource[name]
@@ -336,7 +330,6 @@ func (m *InMemoryMetrics) PrometheusFormat() string {
 		b.WriteString(fmt.Sprintf("cadence_strategy_avg_duration_ms{strategy=\"%s\"} %.2f\n", name, sm.AvgDurationMs))
 	}
 
-	// Errors by phase
 	phaseNames := sortedKeys(snap.ErrorsByPhase)
 	for _, phase := range phaseNames {
 		b.WriteString(fmt.Sprintf("cadence_errors_by_phase{phase=\"%s\"} %d\n", phase, snap.ErrorsByPhase[phase]))

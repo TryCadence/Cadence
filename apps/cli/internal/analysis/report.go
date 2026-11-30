@@ -25,8 +25,7 @@ type TimingInfo struct {
 	StartedAt   time.Time     `json:"startedAt"`
 	CompletedAt time.Time     `json:"completedAt"`
 	Duration    time.Duration `json:"duration"`
-	// Phase-level timing breakdown
-	Phases []PhaseTiming `json:"phases,omitempty"`
+	Phases      []PhaseTiming `json:"phases,omitempty"`
 }
 
 // PhaseTiming records the duration of a single analysis phase.
@@ -38,7 +37,6 @@ type PhaseTiming struct {
 
 // SourceMetrics holds cross-source summary metrics computed from any analysis.
 type SourceMetrics struct {
-	// Common across all sources
 	ItemsAnalyzed  int     `json:"itemsAnalyzed"` // commits for git, pages for web
 	ItemsFlagged   int     `json:"itemsFlagged"`  // suspicious items
 	UniqueAuthors  int     `json:"uniqueAuthors,omitempty"`
@@ -87,7 +85,6 @@ func (r *AnalysisReport) GetDetectionsBySeverity(severity string) []Detection {
 func calculateSourceMetrics(report *AnalysisReport) {
 	sm := &report.SourceMetrics
 
-	// Items analyzed — use source-specific counts from metadata when available
 	if count, ok := report.Metrics["commit_count"].(int); ok {
 		sm.ItemsAnalyzed = count
 	} else if count, ok := report.Metrics["word_count"].(int); ok {
@@ -96,12 +93,10 @@ func calculateSourceMetrics(report *AnalysisReport) {
 
 	sm.ItemsFlagged = report.DetectionCount
 
-	// Unique authors from metadata
 	if authors, ok := report.Metrics["unique_authors"].(int); ok {
 		sm.UniqueAuthors = authors
 	}
 
-	// Strategy counts
 	strategySeen := make(map[string]bool)
 	strategyHit := make(map[string]bool)
 	var totalScore float64
@@ -130,12 +125,10 @@ func calculateSourceMetrics(report *AnalysisReport) {
 		}
 	}
 
-	// Preserve source-specific extras
 	if sm.Extra == nil {
 		sm.Extra = make(map[string]interface{})
 	}
 
-	// Git-specific extras
 	if ts, ok := report.Metrics["time_span"].(string); ok {
 		sm.Extra["timeSpan"] = ts
 	}
@@ -143,7 +136,6 @@ func calculateSourceMetrics(report *AnalysisReport) {
 		sm.Extra["velocity"] = v
 	}
 
-	// Web-specific extras
 	if wc, ok := report.Metrics["word_count"].(int); ok {
 		sm.Extra["wordCount"] = wc
 	}

@@ -5,7 +5,6 @@ import { Button } from "../ui/Button";
 export function NotFoundError() {
 	return (
 		<div className="min-h-screen bg-[#09090b] text-white flex flex-col">
-			{/* Header */}
 			<header className="sticky top-0 z-50 w-full">
 				<div className="absolute inset-0 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5" />
 				<div className="relative max-w-6xl mx-auto px-6 h-14 flex items-center">
@@ -16,10 +15,8 @@ export function NotFoundError() {
 				</div>
 			</header>
 
-			{/* Main Content */}
 			<main className="flex-1 flex items-center justify-center px-6 py-20">
 				<div className="w-full max-w-xl text-center">
-					{/* 404 Visual */}
 					<div className="mb-8 flex justify-center">
 						<div className="relative">
 							<div className="text-8xl font-bold text-white/10">404</div>
@@ -29,7 +26,6 @@ export function NotFoundError() {
 						</div>
 					</div>
 
-					{/* Content */}
 					<h1 className="text-4xl md:text-5xl font-bold text-white mb-3">
 						Page Not Found
 					</h1>
@@ -38,7 +34,6 @@ export function NotFoundError() {
 						been moved or deleted.
 					</p>
 
-					{/* Suggestions */}
 					<div className="bg-white/2 border border-white/5 rounded-lg p-6 mb-8 text-left">
 						<p className="text-sm text-white/50 mb-3">Try these:</p>
 						<ul className="space-y-2 text-sm text-white/60">
@@ -49,7 +44,6 @@ export function NotFoundError() {
 						</ul>
 					</div>
 
-					{/* Actions */}
 					<div className="flex flex-col sm:flex-row gap-4 justify-center">
 						<Button size="lg" asChild>
 							<a href="/" className="group">
@@ -70,7 +64,6 @@ export function NotFoundError() {
 				</div>
 			</main>
 
-			{/* Footer */}
 			<footer className="py-6 px-6 border-t border-white/5 text-center text-sm text-white/40">
 				<p>
 					<a href="/" className="hover:text-white/60 transition-colors">

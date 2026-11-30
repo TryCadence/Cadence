@@ -9,7 +9,6 @@ export function Hero() {
 	return (
 		<section className="relative py-24 px-6 text-center">
 			<div className="max-w-5xl mx-auto">
-				{/* Version badge */}
 				<a
 					href={`https://github.com/TryCadence/Cadence/releases/tag/${version}`}
 					target="_blank"
@@ -23,21 +22,18 @@ export function Hero() {
 					<ChevronRight className="w-3 h-3 text-white/30 group-hover:text-white/60 transition-colors" />
 				</a>
 
-				{/* Title */}
 				<h1 className="text-6xl md:text-8xl font-bold text-white mb-6 tracking-tight">
 					<span className="bg-linear-to-b from-white to-white/70 bg-clip-text text-transparent">
 						Cadence
 					</span>
 				</h1>
 
-				{/* Tagline */}
 				<p className="text-lg md:text-xl text-white/70 mb-4">
 					Securing the SDLC through{" "}
 					<span className="text-white/90">deep pattern detection</span> and{" "}
 					<span className="text-white/90">statistical markers.</span>
 				</p>
 
-				{/* Disclaimer Alert */}
 				<div className="max-w-2xl mx-auto mb-6">
 					<a
 						href="/docs/disclaimer"
@@ -49,7 +45,6 @@ export function Hero() {
 					</a>
 				</div>
 
-				{/* CTA Buttons */}
 				<div className="flex flex-wrap items-center justify-center gap-4 mb-12">
 					<Button size="lg" asChild>
 						<a
@@ -68,7 +63,6 @@ export function Hero() {
 					</Button>
 				</div>
 
-				{/* Info line */}
 				<div className="flex flex-wrap items-center justify-center gap-6 text-sm text-white/40">
 					<span>Open Source</span>
 					<span className="w-1 h-1 rounded-full bg-white/20" />

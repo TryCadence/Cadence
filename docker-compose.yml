@@ -1,0 +1,18 @@
+# Local API only. Production: deploy/dokploy/docker-compose.yml
+
+services:
+  cadence-api:
+    build:
+      context: ./apps/cli
+      args:
+        CADENCE_VERSION: ${CADENCE_VERSION:-dev}
+    ports:
+      - "8000:8000"
+    environment:
+      CADENCE_WEBHOOK_SECRET: ${CADENCE_WEBHOOK_SECRET:?set CADENCE_WEBHOOK_SECRET in .env}
+      CADENCE_WEBHOOK_ALLOWED_ORIGINS: ${CADENCE_WEBHOOK_ALLOWED_ORIGINS:-*}
+      CADENCE_AI_ENABLED: ${CADENCE_AI_ENABLED:-false}
+      CADENCE_AI_PROVIDER: ${CADENCE_AI_PROVIDER:-}
+      CADENCE_AI_KEY: ${CADENCE_AI_KEY:-}
+      CADENCE_AI_MODEL: ${CADENCE_AI_MODEL:-}
+    restart: unless-stopped

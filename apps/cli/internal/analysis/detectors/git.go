@@ -98,7 +98,6 @@ func (g *GitDetector) Detect(ctx context.Context, data *analysis.SourceData) ([]
 		if len(hits) > 0 {
 			score := float64(len(hits)) / float64(len(strategies))
 
-			// Weight score by average confidence of triggered strategies
 			totalConfidence := 0.0
 			for _, h := range hits {
 				totalConfidence += h.confidence
@@ -118,7 +117,6 @@ func (g *GitDetector) Detect(ctx context.Context, data *analysis.SourceData) ([]
 				examples = append(examples, h.reason)
 			}
 
-			// Use the most common category from triggered strategies
 			categoryCounts := make(map[string]int)
 			for _, h := range hits {
 				categoryCounts[h.category]++
@@ -194,7 +192,6 @@ func (g *GitDetector) buildStrategies() ([]patterns.DetectionStrategy, error) {
 		patterns.NewTimingAnomalyStrategy(),
 	)
 
-	// Filter out strategies disabled via config
 	if g.StrategyConfig != nil {
 		filtered := make([]patterns.DetectionStrategy, 0, len(strategies))
 		for _, s := range strategies {

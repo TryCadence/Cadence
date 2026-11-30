@@ -25,7 +25,6 @@ function HomePage() {
 			<DetectionStrategies />
 			<AnalysisPlaygroundSection />
 			<CTASection />
-			{/**<Partners /> */}
 			<Footer />
 		</LandingLayout>
 	);

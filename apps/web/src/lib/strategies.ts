@@ -1,11 +1,3 @@
-/**
- * Detection strategies shown on the site.
- *
- * The list and counts come from the Go strategy registry via
- * `@cadence/types/strategies` (regenerate with `bun run generate` at the repo
- * root). Only the short marketing copy below lives here, keyed by registry name.
- * `strategies.test.ts` fails if the two drift apart.
- */
 import type { StrategyInfo } from "@cadence/types";
 import {
 	type StrategySource,
@@ -22,7 +14,6 @@ export interface DisplayStrategy {
 	category: string;
 }
 
-/** Display copy, in the order strategies appear on the site. */
 export const STRATEGY_COPY: Record<
 	StrategySource,
 	Record<string, { name: string; desc: string }>
@@ -181,7 +172,6 @@ export const STRATEGY_COPY: Record<
 
 export const registryStrategies: StrategyInfo[] = strategies;
 
-/** "file_extension_analysis" / "TimingAnomaly" -> "File Extension Analysis" / "Timing Anomaly" */
 export function humanizeStrategyName(id: string): string {
 	return id
 		.replace(/([a-z])([A-Z])/g, "$1 $2")

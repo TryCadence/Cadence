@@ -47,7 +47,6 @@ export function useStreamingAnalysis(
 	const controllerRef = useRef<AbortController | null>(null);
 	const client = useMemo(() => createCadenceClient(apiUrl), [apiUrl]);
 
-	// Abort any in-flight stream when the component unmounts.
 	useEffect(() => () => controllerRef.current?.abort(), []);
 
 	const startAnalysis = useCallback(
